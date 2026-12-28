@@ -79,11 +79,11 @@ function remove() {
 </template>
 
 <style scoped>
-.stage { position: relative; background: linear-gradient(180deg, #fbfcf6, #e6eeda); box-shadow: var(--shadow); border-radius: var(--radius); padding: 12px 24px 8px; }
+.stage { position: relative; background: var(--accent-soft); border-radius: var(--radius); padding: 12px 24px 8px; }
 .toggle { position: absolute; inset: auto 12px 12px auto; color: var(--muted); }
 .steps { display: grid; gap: 10px; counter-reset: step; }
 .steps li { display: grid; grid-template-columns: 28px 1fr; counter-increment: step; }
-.steps li::before { content: counter(step); font: 500 1.1rem/1.35 var(--title); color: var(--accent); }
+.steps li::before { content: counter(step); font-size: 1.1rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.03em; color: var(--accent); }
 .tip { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
 .favourite { justify-self: start; }
 .past { padding: 12px 16px; }

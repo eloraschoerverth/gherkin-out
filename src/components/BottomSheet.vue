@@ -29,7 +29,7 @@ function closeOutside(event: MouseEvent) {
 .sheet {
   inline-size: 100%; max-inline-size: 480px; margin: auto auto 0; padding: 0; border: 0;
   max-block-size: calc(100dvh - var(--safe-top) - 20px);
-  border-radius: 22px 22px 0 0; background: var(--page); color: var(--ink);
+  border-radius: 28px 28px 0 0; background: var(--page); color: var(--ink);
   overflow-y: auto; overscroll-behavior: contain;
 }
 .sheet::backdrop { background: rgb(23 33 31 / 0.4); overflow: hidden; overscroll-behavior: contain; }

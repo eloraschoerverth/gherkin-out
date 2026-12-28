@@ -116,6 +116,6 @@ async function restore(event: Event) {
 
 <style scoped>
 .result { background: var(--accent-soft); border-radius: 12px; padding: 14px 16px; }
-.result strong { font: 500 1.6rem/1 var(--title); }
+.result strong { font-size: 1.6rem; font-weight: 650; line-height: 1; letter-spacing: -0.03em; }
 summary { min-block-size: 32px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
 </style>

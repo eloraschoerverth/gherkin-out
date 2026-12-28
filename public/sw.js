@@ -1,4 +1,4 @@
-const CACHE = 'workouts-v1'
+const CACHE = 'workouts-v2'
 
 async function cacheApp() {
   const cache = await caches.open(CACHE)
@@ -7,10 +7,20 @@ async function cacheApp() {
   const files = [...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map(match => match[1])
   await cache.put('./', page)
   await cache.addAll(files)
+  for (const file of files.filter(name => name.endsWith('.css'))) {
+    const css = await (await cache.match(file)).text()
+    const fonts = [...css.matchAll(/url\(["']?([^"')]+latin-wght[^"')]+)["']?\)/g)].map(match => match[1])
+    await cache.addAll(fonts.map(font => new URL(font, new URL(file, location.href)).href))
+  }
 }
 
 self.addEventListener('install', event => event.waitUntil(cacheApp().then(() => self.skipWaiting())))
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', event => event.waitUntil(removeOldCaches().then(() => self.clients.claim())))
+
+async function removeOldCaches() {
+  const names = await caches.keys()
+  await Promise.all(names.filter(name => name !== CACHE).map(name => caches.delete(name)))
+}
 
 /** Pages: network first so updates arrive. Files have hashed names: cache first. */
 self.addEventListener('fetch', event => {

@@ -34,7 +34,7 @@ const strongest = computed(() => allExercises.value
 .muscle { display: grid; gap: 4px; font-size: 0.875rem; color: var(--muted); }
 .enough { color: var(--ink); font-weight: 600; }
 .bar { block-size: 7px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
-.bar span { display: block; block-size: 100%; border-radius: 4px; background: #a9c48f; }
+.bar span { display: block; block-size: 100%; border-radius: 4px; background: var(--bar-soft); }
 .enough .bar span { background: var(--accent); }
 .gain { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 0.9375rem; }
 </style>

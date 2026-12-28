@@ -38,7 +38,10 @@ function save() {
     custom: true,
   }
   const index = data.customExercises.findIndex(e => e.id === exercise.id)
-  if (index === -1) data.customExercises.push(exercise)
+  if (index === -1) {
+    data.customExercises.push(exercise)
+    data.favourites.push(exercise.id)
+  }
   else data.customExercises[index] = exercise
   emit('saved', exercise.id)
 }

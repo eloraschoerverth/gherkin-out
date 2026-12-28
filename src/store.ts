@@ -4,7 +4,7 @@ import { MUSCLE_KEYS } from './data/labels'
 import { addDays, toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
 import { proteinGoal } from './logic/protein'
-import { GROWTH_SETS, IDEAL_SETS, performances, PRIORITY_SETS, weeklySets } from './logic/training'
+import { GROWTH_SETS, IDEAL_SETS, minutesOn, performances, PRIORITY_SETS, weeklySets } from './logic/training'
 import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
 const STORAGE_KEY = 'workout-tracker'
@@ -103,6 +103,13 @@ export function muscleStatus(days: Day[]) {
     return { key, sets, target, enough: sets >= GROWTH_SETS, fill: Math.min(sets / target, 1) * 100, mark: (GROWTH_SETS / target) * 100 }
   })
 }
+
+export const weekStatus = computed(() => ({
+  sessions: data.workouts.filter(w => w.type === 'strength' && thisWeek.value.includes(w.day)).length,
+  sessionGoal: data.settings.weeklySessions,
+  minutes: thisWeek.value.reduce((sum, day) => sum + minutesOn(data.workouts, day), 0),
+  minuteGoal: data.settings.weeklyMinutes,
+}))
 
 export function lastSets(exerciseId: string, exceptWorkout?: string): SetLog[] {
   const last = data.workouts

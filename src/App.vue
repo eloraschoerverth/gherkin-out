@@ -40,15 +40,12 @@ watch([current, workoutOpen], () => window.scrollTo(0, 0), { flush: 'post' })
 
 <style scoped>
 nav {
-  position: fixed; inset: auto 14px calc(max(var(--safe-bottom) - 12px, 0px) + 10px); z-index: 2;
-  max-inline-size: 440px; margin-inline: auto; padding: 5px; display: flex; border-radius: 24px;
-  background: rgb(255 255 255 / 0.94); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  border: 1px solid rgb(255 255 255 / 0.9); box-shadow: 0 1px 2px rgb(23 50 40 / 0.08), 0 14px 32px -10px rgb(23 50 40 / 0.35);
+  position: fixed; inset: auto 0 0; z-index: 2; display: flex; justify-content: center;
+  padding: 8px 8px max(var(--safe-bottom), 8px); background: var(--surface); border-block-start: 1px solid var(--line);
 }
-nav button {
-  flex: 1; min-block-size: 52px; border-radius: 19px;
-  display: grid; place-items: center; align-content: center; gap: 2px; color: var(--muted); font-size: 0.6875rem; font-weight: 500;
-}
-nav button[aria-current] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+nav button { flex: 1; max-inline-size: 110px; min-block-size: 50px; display: grid; justify-items: center; align-content: center; gap: 2px; color: var(--muted); font-size: 0.6875rem; font-weight: 500; }
+nav button svg { inline-size: 56px; block-size: 28px; padding-block: 2px; border-radius: 14px; }
+nav button[aria-current] { color: var(--ink); font-weight: 650; }
+nav button[aria-current] svg { background: var(--lime); }
 .warning { padding: calc(var(--safe-top) + 12px) 16px 12px; background: var(--danger); color: #fff; }
 </style>

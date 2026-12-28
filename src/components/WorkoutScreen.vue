@@ -168,8 +168,8 @@ h2 { font-size: 1.125rem; }
 .set :deep(.input) { text-align: center; background: var(--page); border-color: transparent; }
 .set :deep(.input[aria-invalid='true']) { border-color: var(--danger); }
 .set.done :deep(.input) { background: var(--accent-soft); }
-.tick { block-size: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--sunken); color: var(--muted); }
-.tick[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.tick { block-size: 50px; border-radius: 16px; display: grid; place-items: center; background: var(--sunken); color: var(--muted); }
+.tick[aria-pressed='true'] { background: var(--lime); color: var(--ink); }
 .quiet { color: var(--muted); font-weight: 400; }
 .form { gap: 20px; }
 .field { align-content: end; }

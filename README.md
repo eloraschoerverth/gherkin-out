@@ -4,7 +4,7 @@ A small web app for iPhone to track weight training, other workouts and protein.
 
 - **Today:** week overview, start a workout, log an activity, add protein
 - **Plan:** routines and a repeating week
-- **Exercises:** 50 animated how-tos, your own exercises, Instagram reels turned into routines (with Claude reading your screenshots)
+- **Exercises:** 50 animated how-tos, your own exercises
 - **Progress:** weekly sets per muscle, minutes, strength trend
 
 All entries stay in the browser on the phone. There is no account or server, so save a backup now and then (Today → settings → Backup).

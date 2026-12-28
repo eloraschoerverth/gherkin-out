@@ -2,15 +2,15 @@
 import { computed, ref } from 'vue'
 import { newId } from '../logic/id'
 import { formatNumber } from '../logic/numbers'
-import { addProtein, dailyProtein, data, proteinOn, today } from '../store'
+import { addProtein, dailyProtein, data, proteinDays, proteinOn, today } from '../store'
 import AppIcon from './AppIcon.vue'
+import BarChart from './BarChart.vue'
 import BottomSheet from './BottomSheet.vue'
 import NumberField from './NumberField.vue'
 
 const emit = defineEmits<{ setup: [] }>()
 
 const eaten = computed(() => proteinOn(today.value))
-const share = computed(() => (dailyProtein.value ? Math.min(eaten.value / dailyProtein.value, 1) : 0))
 const entries = computed(() => data.protein.filter(p => p.day === today.value))
 
 const open = ref(false)
@@ -42,7 +42,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
       <span class="muted">{{ dailyProtein ? `of ${dailyProtein} g` : 'g today' }}</span>
       <button v-if="!dailyProtein" type="button" class="link setup" @click="emit('setup')">Set your goal</button>
     </div>
-    <div v-if="dailyProtein" class="track"><div class="fill" :style="{ inlineSize: `${share * 100}%` }" /></div>
+    <BarChart :bars="proteinDays.map(day => ({ day, value: proteinOn(day) }))" unit="g" :today="today" :goal="dailyProtein" />
     <div class="chips">
       <button v-for="food in data.foods" :key="food.id" type="button" class="chip" @click="addProtein(food.grams, food.label)">
         {{ food.label }} <span class="numeric gain">+{{ formatNumber(food.grams) }}</span>
@@ -82,10 +82,8 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
 
 <style scoped>
 .amount { display: flex; align-items: baseline; gap: 6px; }
-.amount strong { font: 500 2.2rem/1 var(--title); }
+.amount strong { font-size: 2.2rem; font-weight: 650; line-height: 1; letter-spacing: -0.03em; }
 .setup { margin-inline-start: auto; }
-.track { block-size: 10px; border-radius: 5px; background: var(--sunken); overflow: hidden; }
-.fill { block-size: 100%; border-radius: 5px; background: linear-gradient(90deg, #e6b655, #cf9130); transition: inline-size 0.3s; }
 .gain { color: var(--muted); }
 .entry { padding: 4px 6px 4px 16px; }
 </style>

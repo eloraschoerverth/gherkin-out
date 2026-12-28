@@ -17,6 +17,6 @@ const figure = computed(() => findFigure(exercise.value?.figure))
 </template>
 
 <style scoped>
-.thumb { display: block; padding: 4px 3px; border-radius: 12px; background: linear-gradient(180deg, #f5f8ec, #e4ecd8); }
-.initial { display: grid; place-items: center; aspect-ratio: 200 / 170; font: 500 1.4rem var(--title); color: var(--accent); }
+.thumb { display: block; padding: 4px 3px; border-radius: 12px; background: var(--accent-soft); }
+.initial { display: grid; place-items: center; aspect-ratio: 200 / 170; font-size: 1.4rem; font-weight: 650; color: var(--accent); }
 </style>

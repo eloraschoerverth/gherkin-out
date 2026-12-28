@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
+import BarChart from '../components/BarChart.vue'
 import ExerciseSheet from '../components/ExerciseSheet.vue'
 import NumberField from '../components/NumberField.vue'
 import SparkLine from '../components/SparkLine.vue'
@@ -10,7 +11,7 @@ import { addDays, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
 import { GROWTH_SETS, minutesOn, trend } from '../logic/training'
-import { allExercises, dailyProtein, data, history, latestWeight, logWeight, muscleStatus, proteinDays, proteinOn, today } from '../store'
+import { allExercises, dailyProtein, data, history, latestWeight, logWeight, muscleStatus, proteinOn, today } from '../store'
 import type { WorkoutType } from '../types'
 
 const weeksBack = ref(0)
@@ -29,7 +30,6 @@ const enoughCount = computed(() => muscles.value.filter(m => m.enough).length)
 
 const minutes = computed(() => days.value.map(day => ({ day, value: minutesOn(data.workouts, day) })))
 const total = computed(() => minutes.value.reduce((sum, m) => sum + m.value, 0))
-const highest = computed(() => Math.max(60, ...minutes.value.map(m => m.value)))
 const byType = computed(() => {
   const sums = new Map<WorkoutType, number>()
   for (const w of data.workouts) if (days.value.includes(w.day)) sums.set(w.type, (sums.get(w.type) ?? 0) + w.minutes)
@@ -42,7 +42,8 @@ const strength = computed(() => allExercises.value
   .map(({ exercise, past }) => ({ exercise, last: past.at(-1)!, scores: past.slice(-8).map(p => p.score), change: trend(past) ?? 0 }))
   .sort((a, b) => b.last.day.localeCompare(a.last.day)))
 
-const proteinHits = computed(() => proteinDays.value.filter(d => dailyProtein.value && proteinOn(d) >= dailyProtein.value).length)
+const protein = computed(() => days.value.map(day => ({ day, value: proteinOn(day) })))
+const proteinHits = computed(() => protein.value.filter(p => dailyProtein.value && p.value >= dailyProtein.value).length)
 
 const workouts = computed(() => [...data.workouts].sort((a, b) => b.day.localeCompare(a.day)))
 const weight = ref<number | null>(null)
@@ -79,14 +80,13 @@ function saveWeight() {
 
     <section class="card stack">
       <div class="between"><h2>Minutes</h2><p class="numeric"><strong>{{ total }}</strong> <span class="muted">of {{ data.settings.weeklyMinutes }}</span></p></div>
-      <ol class="columns">
-        <li v-for="m in minutes" :key="m.day">
-          <span class="numeric value">{{ m.value || '' }}</span>
-          <span class="column" :style="{ blockSize: `${(m.value / highest) * 88}px` }" />
-          <span class="muted"><span aria-hidden="true">{{ formatDay(m.day, { weekday: 'narrow' }) }}</span><span class="visually-hidden">{{ formatDay(m.day, { weekday: 'long' }) }}</span></span>
-        </li>
-      </ol>
+      <BarChart :bars="minutes" unit="min" :today="today" />
       <p v-if="byType.length" class="small muted numeric">{{ byType.map(([type, sum]) => `${WORKOUTS[type]} ${sum}`).join(' · ') }}</p>
+    </section>
+
+    <section class="card stack">
+      <div class="between"><h2>Protein</h2><p v-if="dailyProtein" class="numeric"><strong>{{ proteinHits }}</strong> <span class="muted">of 7 days on goal</span></p></div>
+      <BarChart :bars="protein" unit="g" :today="today" :goal="dailyProtein" />
     </section>
 
     <section class="stack">
@@ -102,8 +102,6 @@ function saveWeight() {
       </ul>
       <p v-else class="muted">Do an exercise twice and you'll see here whether you're getting stronger.</p>
     </section>
-
-    <p v-if="dailyProtein" class="card">Protein goal reached on <strong>{{ proteinHits }} of the last 7 days</strong>.</p>
 
     <section v-if="workouts.length" class="stack">
       <h2>Workouts</h2>
@@ -135,14 +133,10 @@ function saveWeight() {
 .muscles { display: grid; gap: 10px; }
 .muscles li { display: grid; grid-template-columns: 92px 1fr 50px; gap: 10px; align-items: center; font-size: 0.9375rem; }
 .bar { position: relative; block-size: 12px; background: var(--sunken); border-radius: 4px; }
-.fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #a9c48f; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--bar-soft); }
 .fill.enough { background: var(--accent); }
 .mark { position: absolute; inset-block: -3px; inline-size: 2px; background: var(--ink); opacity: 0.45; }
 .count { text-align: end; }
-.columns { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.8125rem; align-items: end; }
-.columns li { display: grid; justify-items: center; gap: 4px; }
-.column { inline-size: 24px; min-block-size: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
-.value { font-weight: 600; }
 .change { inline-size: 48px; text-align: end; font-weight: 600; }
 summary { min-block-size: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
 </style>
