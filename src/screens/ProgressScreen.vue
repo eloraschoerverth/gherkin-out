@@ -5,12 +5,12 @@ import ExerciseSheet from '../components/ExerciseSheet.vue'
 import NumberField from '../components/NumberField.vue'
 import SparkLine from '../components/SparkLine.vue'
 import WorkoutRow from '../components/WorkoutRow.vue'
-import { MUSCLE_KEYS, MUSCLES, WORKOUTS } from '../data/labels'
+import { MUSCLES, WORKOUTS } from '../data/labels'
 import { addDays, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
-import { GROWTH_SETS, IDEAL_SETS, minutesOn, PRIORITY_SETS, trend, weeklySets } from '../logic/training'
-import { allExercises, dailyProtein, data, findExercise, history, latestWeight, logWeight, proteinDays, proteinOn, today } from '../store'
+import { GROWTH_SETS, minutesOn, trend } from '../logic/training'
+import { allExercises, dailyProtein, data, history, latestWeight, logWeight, muscleStatus, proteinDays, proteinOn, today } from '../store'
 import type { WorkoutType } from '../types'
 
 const weeksBack = ref(0)
@@ -24,12 +24,7 @@ const weekName = computed(() => {
   return `${formatDay(days.value[0]!, { day: 'numeric', month: 'short' })} – ${formatDay(days.value[6]!, { day: 'numeric', month: 'short' })}`
 })
 
-const volume = computed(() => weeklySets(data.workouts, days.value, findExercise))
-const muscles = computed(() => MUSCLE_KEYS.map(key => {
-  const target = data.settings.priorityMuscles.includes(key) ? PRIORITY_SETS : IDEAL_SETS
-  const sets = volume.value[key]
-  return { key, sets, target, enough: sets >= GROWTH_SETS, fill: Math.min(sets / target, 1) * 100, mark: (GROWTH_SETS / target) * 100 }
-}))
+const muscles = computed(() => muscleStatus(days.value))
 const enoughCount = computed(() => muscles.value.filter(m => m.enough).length)
 
 const minutes = computed(() => days.value.map(day => ({ day, value: minutesOn(data.workouts, day) })))
@@ -140,7 +135,7 @@ function saveWeight() {
 .muscles { display: grid; gap: 10px; }
 .muscles li { display: grid; grid-template-columns: 92px 1fr 50px; gap: 10px; align-items: center; font-size: 0.9375rem; }
 .bar { position: relative; block-size: 12px; background: var(--sunken); border-radius: 4px; }
-.fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #8fb5aa; }
+.fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #a9c48f; }
 .fill.enough { background: var(--accent); }
 .mark { position: absolute; inset-block: -3px; inline-size: 2px; background: var(--ink); opacity: 0.45; }
 .count { text-align: end; }

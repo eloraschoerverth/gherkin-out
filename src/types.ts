@@ -62,6 +62,8 @@ export interface ActiveWorkout {
 export interface RoutineItem {
   exerciseId: string
   sets: number
+  /** Suggested reps, used until there are numbers from last time. */
+  reps?: number | null
 }
 
 export interface Routine {
@@ -105,6 +107,7 @@ export interface Settings {
   goal: Goal
   priorityMuscles: Muscle[]
   weeklyMinutes: number
+  weeklySessions: number
 }
 
 export interface AppData {
@@ -113,6 +116,7 @@ export interface AppData {
   workouts: Workout[]
   active: ActiveWorkout | null
   customExercises: Exercise[]
+  favourites: string[]
   routines: Routine[]
   /** Monday first, seven entries. */
   week: Planned[][]

@@ -2,7 +2,10 @@ import type { Figure, Pose, Prop } from './rig'
 
 const standing: Pose = { hip: [95, 94], torso: 3, hand: [100, 95], foot: [95, 145] }
 const hinged: Pose = { hip: [82, 101], torso: 72, hand: [114, 126], foot: [95, 145], head: -25 }
-const bench: Prop = { kind: 'block', x: 48, y: 120, w: 74, h: 7 }
+const bench: Prop = { kind: 'block', x: 44, y: 124, w: 80, h: 7 }
+const romanChair: Prop[] = [
+  { kind: 'rail', from: [90, 112], to: [90, 150] }, { kind: 'line', from: [84, 122], to: [102, 103] }, { kind: 'line', from: [50, 128], to: [60, 140] },
+]
 const seat: Prop = { kind: 'block', x: 62, y: 116, w: 34, h: 7 }
 const seatBack: Prop = { kind: 'line', from: [67, 118], to: [58, 66] }
 const stool: Prop = { kind: 'block', x: 82, y: 118, w: 36, h: 7 }
@@ -57,7 +60,7 @@ export const figures = {
   },
   bridge: {
     view: 'side',
-    from: { hip: [91, 140], torso: -90, hand: [84, 146], foot: [118, 145], head: 12 },
+    from: { hip: [91, 137], torso: -90, hand: [84, 146], foot: [118, 145], head: 12 },
     to: { hip: [89, 121], torso: -114, hand: [84, 146], foot: [118, 145], head: 36 },
     elbow: 1,
   },
@@ -184,19 +187,103 @@ export const figures = {
   },
   crunch: {
     view: 'side', armsBehind: true,
-    from: { hip: [104, 140], torso: -88, hand: [52, 130], foot: [130, 145], head: 10 },
-    to: { hip: [104, 140], torso: -58, hand: [64, 104], foot: [130, 145], head: 22 },
+    from: { hip: [104, 137], torso: -88, hand: [52, 130], foot: [130, 145], head: 10 },
+    to: { hip: [104, 137], torso: -58, hand: [64, 104], foot: [130, 145], head: 22 },
   },
   deadBug: {
     view: 'side',
-    from: { hip: [104, 140], torso: -90, hand: [70, 104], hand2: [70, 104], foot: [126, 116], foot2: [126, 116], head: 8, toe: -60 },
-    to: { hip: [104, 140], torso: -90, hand: [70, 104], hand2: [34, 124], foot: [154, 134], foot2: [126, 116], head: 8, toe: -60 },
+    from: { hip: [104, 137], torso: -90, hand: [70, 104], hand2: [70, 104], foot: [126, 116], foot2: [126, 116], head: 8, toe: -60 },
+    to: { hip: [104, 137], torso: -90, hand: [70, 104], hand2: [34, 124], foot: [154, 134], foot2: [126, 116], head: 8, toe: -60 },
   },
   kneeRaise: {
     view: 'side', armsBehind: true,
     from: { hip: [98, 88], torso: 2, hand: [102, 16], foot: [98, 138], toe: 30 },
     to: { hip: [95, 87], torso: -4, hand: [102, 16], foot: [118, 102], toe: 20 },
     props: [{ kind: 'rail', from: [82, 14], to: [122, 14] }],
+  },
+  chestPress: {
+    view: 'side', load: 'handle',
+    from: { hip: [84, 107], torso: -5, hand: [96, 80], foot: [110, 145] },
+    to: { hip: [84, 107], torso: -5, hand: [118, 74], foot: [110, 145] },
+    props: [seat, seatBack, { kind: 'rail', from: [150, 40], to: [150, 150] }, { kind: 'cable', from: [150, 76], to: 'hand' }],
+  },
+  dumbbellPress: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [112, 112], torso: -90, hand: [84, 94], foot: [136, 145], head: 8 },
+    to: { hip: [112, 112], torso: -90, hand: [79, 75], foot: [136, 145], head: 8 },
+    props: [bench],
+  },
+  assistedPullUp: {
+    view: 'front',
+    from: { hip: [100, 94], torso: 0, hand: [130, 28], foot: [108, 136] },
+    to: { hip: [100, 72], torso: 0, hand: [130, 28], foot: [108, 114] },
+    props: [{ kind: 'rail', from: [52, 26], to: [148, 26] }, { kind: 'platform' }],
+  },
+  arnoldPress: {
+    view: 'front', load: 'dumbbell',
+    from: { ...seatedFront, hand: [113, 62] },
+    to: { ...seatedFront, hand: [126, 42] },
+    props: [stool],
+  },
+  frontRaise: {
+    view: 'side', load: 'dumbbell',
+    from: { ...standing, hand: [104, 95] },
+    to: { ...standing, hand: [135, 58] },
+  },
+  concentrationCurl: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [80, 107], torso: 38, hand: [112, 114], foot: [112, 145] },
+    to: { hip: [80, 107], torso: 38, hand: [122, 88], foot: [112, 145] },
+    props: [{ kind: 'block', x: 58, y: 118, w: 38, h: 7 }],
+  },
+  backExtension: {
+    view: 'side',
+    from: { hip: [97, 93], torso: 128, hand: [112, 124], foot: [60, 129], toe: 30, head: -18 },
+    to: { hip: [97, 93], torso: 45, hand: [124, 84], foot: [60, 129], toe: 30 },
+    props: romanChair,
+  },
+  sideExtension: {
+    view: 'side', facesViewer: true,
+    from: { hip: [97, 93], torso: 92, hand: [118, 104], foot: [60, 129], toe: 30, head: 8 },
+    to: { hip: [97, 93], torso: 30, hand: [104, 76], foot: [60, 129], toe: 30, head: -8 },
+    props: romanChair,
+  },
+  singleArmRow: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [82, 101], torso: 70, hand: [112, 124], hand2: [130, 118], foot: [95, 145], head: -20 },
+    to: { hip: [82, 101], torso: 70, hand: [98, 98], hand2: [130, 118], foot: [95, 145], head: -20 },
+    props: [{ kind: 'block', x: 120, y: 121, w: 50, h: 7 }],
+  },
+  stepLunge: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [95, 94], torso: 2, hand: [98, 94], foot: [97, 145], foot2: [93, 145], toe2: 0 },
+    to: { hip: [94, 119], torso: 4, hand: [99, 119], foot: [121, 145], foot2: [68, 142], toe2: 50 },
+  },
+  bulgarianSquat: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [92, 99], torso: 6, hand: [98, 99], foot: [110, 145], foot2: [54, 117], toe2: 75 },
+    to: { hip: [89, 119], torso: 16, hand: [101, 119], foot: [110, 145], foot2: [54, 117], toe2: 75 },
+    props: [{ kind: 'block', x: 32, y: 123, w: 34, h: 7 }],
+  },
+  vUp: {
+    view: 'side', armsBehind: true,
+    from: { hip: [100, 137], torso: -90, hand: [28, 131], foot: [151, 139], toe: -60, head: 6 },
+    to: { hip: [100, 137], torso: -38, hand: [112, 100], foot: [133, 98], toe: -80 },
+  },
+  russianTwist: {
+    view: 'front', load: 'ball', elbow: 1,
+    from: { hip: [100, 134], torso: 7, hand: [138, 118], hand2: [124, 120], foot: [118, 145] },
+    to: { hip: [100, 134], torso: -7, hand: [76, 120], hand2: [62, 118], foot: [118, 145] },
+  },
+  clamshell: {
+    view: 'side', facesViewer: true,
+    from: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [146, 142], foot2: [147, 145], head: 14, toe2: 0 },
+    to: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [124, 141], foot2: [147, 145], head: 14, toe2: 0 },
+  },
+  legRaise: {
+    view: 'side',
+    from: { hip: [100, 137], torso: -90, hand: [98, 146], foot: [151, 137], toe: -70, head: 8 },
+    to: { hip: [100, 137], torso: -90, hand: [98, 146], foot: [107, 86], toe: -80, head: 8 },
   },
 } satisfies Record<string, Figure>
 

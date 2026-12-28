@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { GOALS, MUSCLE_KEYS, MUSCLES } from '../data/labels'
 import { dailyProtein, data, exportData, latestWeight, logWeight, parseData, replaceData, today } from '../store'
 import BottomSheet from './BottomSheet.vue'
@@ -7,10 +7,22 @@ import NumberField from './NumberField.vue'
 
 const emit = defineEmits<{ close: [] }>()
 const weight = ref(latestWeight.value)
+/** Clearing the field while typing must not leave the goal empty. */
+const goalField = (key: 'weeklySessions' | 'weeklyMinutes') => computed({
+  get: (): number | null => data.settings[key],
+  set: value => { if (value) data.settings[key] = value },
+})
+const sessions = goalField('weeklySessions')
+const minutes = goalField('weeklyMinutes')
 const importMessage = ref('')
 
 function saveWeight() {
   if (weight.value && weight.value !== latestWeight.value) logWeight(weight.value)
+}
+
+function done() {
+  saveWeight()
+  emit('close')
 }
 
 async function backUp() {
@@ -74,7 +86,10 @@ async function restore(event: Event) {
       <p v-else>Fill this in to get your protein goal.</p>
     </div>
 
-    <div class="field"><label for="weekly">Weekly training minutes</label><NumberField id="weekly" v-model="data.settings.weeklyMinutes" whole /></div>
+    <div class="pair">
+      <div class="field"><label for="sessions">Weights per week</label><NumberField id="sessions" v-model="sessions" whole /></div>
+      <div class="field"><label for="weekly">Minutes per week</label><NumberField id="weekly" v-model="minutes" whole /></div>
+    </div>
 
     <fieldset>
       <legend>Priority muscles, get a higher weekly target</legend>
@@ -83,15 +98,19 @@ async function restore(event: Event) {
       </div>
     </fieldset>
 
-    <section class="stack">
-      <h2>Backup</h2>
-      <p class="muted small">Everything is stored only on this phone. Save a backup now and then.</p>
-      <div class="pair">
-        <button type="button" class="button" @click="backUp">Save</button>
-        <label class="button">Restore<input class="visually-hidden" type="file" accept="application/json,.json" @change="restore"></label>
+    <button type="button" class="button primary wide" @click="done">Done</button>
+
+    <details class="backup">
+      <summary>Backup file</summary>
+      <div class="stack">
+        <p class="muted small">The app saves everything by itself, on this phone. A backup file is only for moving to a new phone or if you delete the app.</p>
+        <div class="pair">
+          <button type="button" class="button" @click="backUp">Create file</button>
+          <label class="button">Restore file<input class="visually-hidden" type="file" accept="application/json,.json" @change="restore"></label>
+        </div>
       </div>
-      <p class="small" role="status">{{ importMessage }}</p>
-    </section>
+    </details>
+    <p v-if="importMessage" class="small" role="status">{{ importMessage }}</p>
   </BottomSheet>
 </template>
 

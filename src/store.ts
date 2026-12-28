@@ -1,22 +1,24 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { EXERCISES } from './data/exercises'
+import { EXERCISES, FAVOURITES } from './data/exercises'
+import { MUSCLE_KEYS } from './data/labels'
 import { addDays, toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
 import { proteinGoal } from './logic/protein'
-import { performances } from './logic/training'
+import { GROWTH_SETS, IDEAL_SETS, performances, PRIORITY_SETS, weeklySets } from './logic/training'
 import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
 const STORAGE_KEY = 'workout-tracker'
 
 const emptyData = (): AppData => ({
   version: 1,
-  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], weeklyMinutes: 150 },
+  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], weeklyMinutes: 150, weeklySessions: 2 },
   workouts: [],
   active: null,
   customExercises: [],
+  favourites: [...FAVOURITES],
   routines: [
-    routine('full-body-a', 'Full body A', ['back-squat', 'romanian-deadlift', 'lat-pulldown', 'bench-press', 'lateral-raise', 'plank']),
-    routine('full-body-b', 'Full body B', ['hip-thrust', 'leg-press', 'seated-row', 'shoulder-press', 'biceps-curl', 'triceps-pushdown']),
+    routine('full-body-a', 'Full body A', ['leg-press', 'romanian-deadlift', 'lat-pulldown', 'chest-press', 'lateral-raise', 'dead-bug']),
+    routine('full-body-b', 'Full body B', ['bulgarian-squat', 'leg-curl', 'seated-row', 'arnold-press', 'biceps-curl', 'overhead-triceps']),
   ],
   week: Array.from({ length: 7 }, () => []),
   reels: [],
@@ -83,10 +85,24 @@ const exercisesById = computed(() => new Map(allExercises.value.map(e => [e.id, 
 export const findExercise = (id: string) => exercisesById.value.get(id)
 export const exerciseName = (id: string) => findExercise(id)?.name ?? 'Deleted exercise'
 
+export const isFavourite = (id: string) => data.favourites.includes(id)
+export function toggleFavourite(id: string) {
+  data.favourites = isFavourite(id) ? data.favourites.filter(other => other !== id) : [...data.favourites, id]
+}
+
 /* Workouts */
 
 export const thisWeek = computed(() => weekDays(today.value))
 export const workoutsOn = (day: Day) => data.workouts.filter(w => w.day === day)
+
+export function muscleStatus(days: Day[]) {
+  const volume = weeklySets(data.workouts, days, findExercise)
+  return MUSCLE_KEYS.map(key => {
+    const target = data.settings.priorityMuscles.includes(key) ? PRIORITY_SETS : IDEAL_SETS
+    const sets = volume[key]
+    return { key, sets, target, enough: sets >= GROWTH_SETS, fill: Math.min(sets / target, 1) * 100, mark: (GROWTH_SETS / target) * 100 }
+  })
+}
 
 export function lastSets(exerciseId: string, exceptWorkout?: string): SetLog[] {
   const last = data.workouts
@@ -98,11 +114,11 @@ export function lastSets(exerciseId: string, exceptWorkout?: string): SetLog[] {
 export const history = (exerciseId: string) => performances(data.workouts, exerciseId)
 
 /** Prefills sets with the numbers from last time. */
-export function newLog(exerciseId: string, setCount = 3): ExerciseLog {
+export function newLog(exerciseId: string, setCount = 3, reps: number | null = null): ExerciseLog {
   const previous = lastSets(exerciseId)
   const sets = Array.from({ length: setCount }, (_, i): SetLog => {
     const source = previous[i] ?? previous.at(-1)
-    return { id: newId(), weight: source?.weight ?? null, reps: source?.reps ?? null, done: false }
+    return { id: newId(), weight: source?.weight ?? null, reps: source?.reps ?? reps, done: false }
   })
   return { id: newId(), exerciseId, sets }
 }
@@ -112,7 +128,7 @@ export function startWorkout(source?: Routine) {
     startedAt: Date.now(),
     editing: null,
     title: source?.name ?? 'Weights',
-    exercises: source?.items.map(item => newLog(item.exerciseId, item.sets)) ?? [],
+    exercises: source?.items.map(item => newLog(item.exerciseId, item.sets, item.reps)) ?? [],
   }
 }
 

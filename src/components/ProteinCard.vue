@@ -85,9 +85,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
 .amount strong { font: 500 2.2rem/1 var(--title); }
 .setup { margin-inline-start: auto; }
 .track { block-size: 10px; border-radius: 5px; background: var(--sunken); overflow: hidden; }
-.fill { block-size: 100%; border-radius: 5px; background: var(--ochre); transition: inline-size 0.3s; }
+.fill { block-size: 100%; border-radius: 5px; background: linear-gradient(90deg, #e6b655, #cf9130); transition: inline-size 0.3s; }
 .gain { color: var(--muted); }
 .entry { padding: 4px 6px 4px 16px; }
-.check { min-block-size: 44px; }
-.check input { inline-size: 20px; block-size: 20px; accent-color: var(--accent); }
 </style>

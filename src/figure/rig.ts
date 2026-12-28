@@ -28,8 +28,10 @@ export type Prop =
   | { kind: 'rail'; from: Point; to: Point }
   | { kind: 'cable'; from: Point; to: 'hand' | 'foot2' }
   | { kind: 'plate'; angle: number }
+  /** Moves with the feet, for assisted pull-ups. */
+  | { kind: 'platform' }
 
-export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle'
+export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle' | 'ball'
 
 export interface Figure {
   /** Front figures mirror one side; hand and foot describe the right one. */
@@ -41,6 +43,8 @@ export interface Figure {
   load?: Load
   /** Draws the arms behind the head so they don't hide the face. */
   armsBehind?: boolean
+  /** Side figures that look at the viewer, such as lying on one side. */
+  facesViewer?: boolean
   props?: Prop[]
 }
 
@@ -111,14 +115,15 @@ export function skeletonAt(figure: Figure, t: number): Skeleton {
   if (figure.view === 'front') {
     const arm = bendLimb(shift(neck, 11, 3), pose.hand, LIMB.arm, elbow)
     const leg = bendLimb(shift(pose.hip, 6), pose.foot, LIMB.leg, 1)
-    return { ...base, arm, leg, farArm: mirrorLimb(arm), farLeg: mirrorLimb(leg) }
+    const farArm = figure.from.hand2 ? bendLimb(shift(neck, -11, 3), pose.hand2, LIMB.arm, -elbow) : mirrorLimb(arm)
+    return { ...base, arm, leg, farArm, farLeg: mirrorLimb(leg) }
   }
   const separateFeet = figure.from.foot2 !== undefined
   return {
     ...base,
     arm: bendLimb(neck, pose.hand, LIMB.arm, elbow),
     leg: bendLimb(pose.hip, pose.foot, LIMB.leg, 1),
-    farArm: bendLimb(shift(neck, 3), shift(pose.hand2, 4, -1), LIMB.arm, elbow),
+    farArm: bendLimb(shift(neck, 3), figure.from.hand2 ? pose.hand2 : shift(pose.hand, 4, -1), LIMB.arm, elbow),
     farLeg: bendLimb(shift(pose.hip, 2), separateFeet ? pose.foot2 : shift(pose.foot, 6, -1), LIMB.leg, 1),
   }
 }

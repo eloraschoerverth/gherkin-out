@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { MUSCLE_KEYS, MUSCLES } from '../data/labels'
-import { allExercises } from '../store'
+import { allExercises, isFavourite } from '../store'
 import type { Muscle } from '../types'
 import AppIcon from './AppIcon.vue'
 import ExerciseForm from './ExerciseForm.vue'
@@ -20,6 +20,11 @@ const results = computed(() => {
     (!muscle.value || e.muscle === muscle.value) &&
     words.every(word => `${e.name} ${MUSCLES[e.muscle]} ${e.equipment}`.toLowerCase().includes(word)))
 })
+
+const groups = computed(() => [
+  { title: 'Favourites', items: results.value.filter(e => isFavourite(e.id)) },
+  { title: 'More', items: results.value.filter(e => !isFavourite(e.id)) },
+].filter(group => group.items.length))
 
 function created(id: string) {
   creating.value = false
@@ -44,8 +49,10 @@ function created(id: string) {
       </div>
     </search>
 
-    <ul v-if="results.length" class="list">
-      <li v-for="e in results" :key="e.id">
+    <section v-for="group in groups" :key="group.title" class="stack">
+      <h2>{{ group.title }}</h2>
+      <ul class="list">
+      <li v-for="e in group.items" :key="e.id">
         <button type="button" class="list-button" :aria-pressed="props.selected ? props.selected.includes(e.id) : undefined" @click="emit('pick', e.id)">
           <ExerciseThumb :exercise-id="e.id" />
           <span class="grow">
@@ -55,8 +62,9 @@ function created(id: string) {
           <AppIcon v-if="props.selected?.includes(e.id)" name="check" class="picked" />
         </button>
       </li>
-    </ul>
-    <p v-else class="muted">No exercise found.</p>
+      </ul>
+    </section>
+    <p v-if="!results.length" class="muted">No exercise found.</p>
 
     <button type="button" class="button wide" @click="creating = true">
       <AppIcon name="plus" />{{ query && !results.length ? `Add “${query}”` : 'New exercise' }}

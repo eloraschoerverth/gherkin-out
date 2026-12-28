@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue'
 import { MUSCLES } from '../data/labels'
 import { findFigure } from '../figure/figures'
-import HareFigure from '../figure/HareFigure.vue'
+import PickleFigure from '../figure/PickleFigure.vue'
 import { formatDay } from '../logic/dates'
 import { formatSet } from '../logic/format'
-import { data, findExercise, history } from '../store'
+import { data, findExercise, history, isFavourite, toggleFavourite } from '../store'
 import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
 import ExerciseForm from './ExerciseForm.vue'
@@ -33,7 +33,7 @@ function remove() {
 <template>
   <BottomSheet v-if="exercise" :title="exercise.name" dismissable @close="emit('close')">
     <button v-if="figure" type="button" class="stage" :aria-label="playing ? 'Pause animation' : 'Play animation'" @click="playing = !playing">
-      <HareFigure :figure="figure" :playing="playing" />
+      <PickleFigure :figure="figure" :playing="playing" />
       <AppIcon :name="playing ? 'pause' : 'play'" class="toggle" />
     </button>
 
@@ -44,6 +44,8 @@ function remove() {
         · {{ exercise.equipment }}
       </p>
     </div>
+
+    <button type="button" class="chip favourite" :aria-pressed="isFavourite(exercise.id)" @click="toggleFavourite(exercise.id)"><AppIcon name="star" />Favourite</button>
 
     <ol v-if="exercise.steps.length" class="steps">
       <li v-for="step in exercise.steps" :key="step">{{ step }}</li>
@@ -77,11 +79,12 @@ function remove() {
 </template>
 
 <style scoped>
-.stage { position: relative; background: var(--surface); border-radius: var(--radius); padding: 12px 24px 8px; }
+.stage { position: relative; background: linear-gradient(180deg, #fbfcf6, #e6eeda); box-shadow: var(--shadow); border-radius: var(--radius); padding: 12px 24px 8px; }
 .toggle { position: absolute; inset: auto 12px 12px auto; color: var(--muted); }
 .steps { display: grid; gap: 10px; counter-reset: step; }
 .steps li { display: grid; grid-template-columns: 28px 1fr; counter-increment: step; }
 .steps li::before { content: counter(step); font: 500 1.1rem/1.35 var(--title); color: var(--accent); }
 .tip { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+.favourite { justify-self: start; }
 .past { padding: 12px 16px; }
 </style>

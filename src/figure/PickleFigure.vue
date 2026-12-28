@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref, useId, watch } from 'vue'
+import { FLOOR, skeletonAt, type Figure, type Limb, type Point } from './rig'
+
+const props = withDefaults(defineProps<{ figure: Figure; playing?: boolean }>(), { playing: false })
+
+const CYCLE_MS = 2800
+const STILL = 0.85
+const progress = ref(STILL)
+let frame = 0
+
+function play(start: number) {
+  frame = requestAnimationFrame(now => {
+    progress.value = (1 - Math.cos(((now - start) / CYCLE_MS) * Math.PI * 2)) / 2
+    play(start)
+  })
+}
+
+watch(() => props.playing, playing => {
+  cancelAnimationFrame(frame)
+  if (playing) play(performance.now())
+  else progress.value = STILL
+}, { immediate: true })
+onUnmounted(() => cancelAnimationFrame(frame))
+
+const skinId = useId()
+const body = computed(() => skeletonAt(props.figure, progress.value))
+const front = computed(() => props.figure.view === 'front')
+const facing = computed(() => front.value || props.figure.facesViewer)
+
+const limb = ({ root, joint, end }: Limb) => `M${root}L${joint}L${end}`
+const place = ([x, y]: Point, angle = 0) => `translate(${x} ${y}) rotate(${angle})`
+const trunk = computed(() => `M${body.value.hip}Q${body.value.neck} ${body.value.head}`)
+const torsoAngle = computed(() =>
+  (Math.atan2(body.value.neck[0] - body.value.hip[0], body.value.hip[1] - body.value.neck[1]) * 180) / Math.PI)
+
+/** Bumps along the belly: distance up from the hip, sideways offset, size. */
+const BUMPS = [[1, 4, 1.7], [9, -5, 1.4], [15, 5, 1.6], [24, -3, 1.7], [-6, -3, 1.4]] as const
+
+const hands = computed(() => (front.value ? [body.value.arm.end, body.value.farArm.end] : [body.value.arm.end]))
+const plateRadius = computed(() => ({ barbell: 12, bigbar: 18 } as Record<string, number>)[props.figure.load ?? ''])
+const middle = computed((): Point => {
+  const [a, b] = [body.value.arm.end, body.value.farArm.end]
+  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+})
+const cableEnd = (to: 'hand' | 'foot2') => (to === 'hand' ? body.value.arm.end : body.value.farLeg.end)
+</script>
+
+<template>
+  <svg class="pickle" viewBox="0 0 200 170" aria-hidden="true">
+    <defs>
+      <linearGradient :id="skinId" gradientUnits="userSpaceOnUse" x1="60" y1="20" x2="140" y2="150">
+        <stop offset="0" stop-color="#a9c765" /><stop offset="1" stop-color="#7ba044" />
+      </linearGradient>
+    </defs>
+    <ellipse class="shadow" cx="100" :cy="FLOOR + 3" rx="74" ry="4" />
+
+    <template v-for="(prop, i) in figure.props" :key="i">
+      <template v-if="prop.kind === 'block'">
+        <path class="post" :d="`M${prop.x + prop.w / 2} ${prop.y + prop.h}V${FLOOR}`" />
+        <rect class="pad" :x="prop.x" :y="prop.y" :width="prop.w" :height="prop.h" rx="3.5" />
+      </template>
+      <line v-else-if="prop.kind === 'line'" class="backrest" :x1="prop.from[0]" :y1="prop.from[1]" :x2="prop.to[0]" :y2="prop.to[1]" />
+      <line v-else-if="prop.kind === 'rail'" class="post" :x1="prop.from[0]" :y1="prop.from[1]" :x2="prop.to[0]" :y2="prop.to[1]" />
+      <line v-else-if="prop.kind === 'cable'" class="cable" :x1="prop.from[0]" :y1="prop.from[1]" :x2="cableEnd(prop.to)[0]" :y2="cableEnd(prop.to)[1]" />
+      <g v-else-if="prop.kind === 'platform'">
+        <path class="post" :d="`M100 ${body.leg.end[1] + 9}V${FLOOR}`" />
+        <rect class="pad" x="78" :y="body.leg.end[1] + 6" width="44" height="6" rx="3" />
+      </g>
+      <g v-else :transform="place(body.leg.end, prop.angle)"><line class="backrest" x1="11" x2="11" y1="-24" y2="14" /></g>
+    </template>
+
+    <g v-if="figure.load === 'widebar'">
+      <line class="cable" x1="100" x2="100" y1="8" :y2="body.arm.end[1] - 2" />
+      <line class="bar" x1="60" x2="140" :y1="body.arm.end[1]" :y2="body.arm.end[1]" />
+    </g>
+
+    <path class="limb" :class="{ far: !front }" :d="limb(body.farLeg)" />
+    <g :transform="place(body.farLeg.end, front ? 0 : body.farToe)">
+      <ellipse class="shoe" :cx="front ? -2 : 4" cy="1" :rx="front ? 6 : 8" ry="4.6" />
+    </g>
+    <template v-if="!front">
+      <path class="limb far" :d="limb(body.farArm)" />
+      <circle class="hand far-hand" :cx="body.farArm.end[0]" :cy="body.farArm.end[1]" r="3.6" />
+    </template>
+    <template v-if="figure.armsBehind">
+      <path class="limb" :d="limb(body.arm)" />
+      <circle class="hand" :cx="body.arm.end[0]" :cy="body.arm.end[1]" r="3.8" />
+    </template>
+
+    <g :transform="place(body.head, body.headAngle)"><path class="stem" d="M0 -11Q0 -17 4 -19" /></g>
+    <path class="trunk-outline" :d="trunk" />
+    <path class="trunk" :d="trunk" :stroke="`url(#${skinId})`" />
+    <g :transform="place(body.hip, torsoAngle)">
+      <ellipse v-for="([up, side, r], i) in BUMPS" :key="i" class="bump" :cx="side" :cy="-up" :rx="r" :ry="r * 1.3" />
+    </g>
+
+    <g :transform="place(body.head, body.headAngle)">
+      <path class="band" d="M-11.4 -5.5Q0 -8.5 11.4 -5.5" />
+      <g :transform="facing ? undefined : 'translate(4.5 0)'">
+        <circle class="eye" cx="-3.8" cy="1.5" r="1.7" /><circle class="eye" cx="3.8" cy="1.5" r="1.7" />
+        <circle class="cheek" cx="-6.6" cy="5" r="1.8" /><circle v-if="facing" class="cheek" cx="6.6" cy="5" r="1.8" />
+        <path class="smile" d="M-2.4 5Q0 8 2.4 5" />
+      </g>
+    </g>
+
+    <circle v-if="figure.load === 'bigbar'" class="weight" :cx="body.arm.end[0]" :cy="body.arm.end[1]" :r="plateRadius" />
+    <path class="limb" :d="limb(body.leg)" />
+    <g :transform="place(body.leg.end, front ? 0 : body.toe)">
+      <ellipse class="shoe" :cx="front ? 2 : 4" cy="1" :rx="front ? 6 : 8" ry="4.6" />
+    </g>
+    <path v-if="front" class="limb" :d="limb(body.farArm)" />
+    <path v-if="!figure.armsBehind" class="limb" :d="limb(body.arm)" />
+
+    <template v-if="plateRadius">
+      <circle v-if="figure.load === 'barbell'" class="weight" :cx="body.arm.end[0]" :cy="body.arm.end[1]" :r="plateRadius" />
+      <circle class="hub" :cx="body.arm.end[0]" :cy="body.arm.end[1]" r="3" />
+    </template>
+    <circle v-else-if="figure.load === 'ankle'" class="pad" :cx="body.leg.end[0]" :cy="body.leg.end[1] - 7" r="5.5" />
+    <circle v-else-if="figure.load === 'ball'" class="weight" :cx="middle[0]" :cy="middle[1]" r="8.5" />
+    <g v-for="(end, i) in hands" v-else :key="i" :transform="place(end)">
+      <template v-if="figure.load === 'dumbbell'">
+        <line class="bar" x1="-7" x2="7" /><rect class="weight" x="-11.5" y="-6" width="6.5" height="12" rx="2" />
+        <rect class="weight" x="5" y="-6" width="6.5" height="12" rx="2" />
+      </template>
+      <line v-else-if="figure.load === 'handle'" class="bar" y1="-7" y2="7" />
+      <circle v-if="!figure.armsBehind" class="hand" r="3.8" />
+    </g>
+  </svg>
+</template>
+
+<style scoped>
+.pickle { --line: #2f4420; --limb: #47662b; display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+path, line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.shadow { fill: rgb(30 50 35 / 0.1); }
+.trunk-outline { stroke: var(--line); stroke-width: 27; }
+.trunk { stroke-width: 23.6; }
+.bump { fill: #5f8433; }
+.stem { stroke: var(--line); stroke-width: 3.4; }
+.limb { stroke: var(--limb); stroke-width: 6; }
+.limb.far { stroke: #6a8650; }
+.hand { fill: var(--limb); }
+.far-hand { fill: #6a8650; }
+.shoe { fill: #fffdf6; stroke: var(--line); stroke-width: 1.7; }
+.band { stroke: #fffdf6; stroke-width: 4.2; stroke-linecap: butt; }
+.eye { fill: #1f2d16; }
+.cheek { fill: #e9a27c; opacity: 0.85; }
+.smile { stroke: #1f2d16; stroke-width: 1.4; }
+.weight { fill: #e0a63f; stroke: var(--line); stroke-width: 1.7; }
+.hub { fill: var(--line); }
+.bar { stroke: var(--line); stroke-width: 3.2; }
+.pad { fill: #8fa39c; }
+.post { stroke: #bccac5; stroke-width: 4; }
+.backrest { stroke: #8fa39c; stroke-width: 7; }
+.cable { stroke: #8d9d98; stroke-width: 1.4; }
+</style>
