@@ -7,13 +7,18 @@ import NumberField from './NumberField.vue'
 
 const emit = defineEmits<{ close: [] }>()
 const weight = ref(latestWeight.value)
-/** Clearing the field while typing must not leave the goal empty. */
-const goalField = (key: 'weeklySessions' | 'weeklyMinutes') => computed({
+/** Zero or empty means no goal. */
+const goalField = (key: 'sessionGoal' | 'minuteGoal') => computed({
   get: (): number | null => data.settings[key],
-  set: value => { if (value) data.settings[key] = value },
+  set: value => { data.settings[key] = value || null },
 })
-const sessions = goalField('weeklySessions')
-const minutes = goalField('weeklyMinutes')
+/** Clearing the field while typing must not leave this one empty. */
+const setGoal = computed({
+  get: (): number | null => data.settings.setGoal,
+  set: value => { if (value) data.settings.setGoal = value },
+})
+const sessions = goalField('sessionGoal')
+const minutes = goalField('minuteGoal')
 const importMessage = ref('')
 
 function saveWeight() {
@@ -86,10 +91,14 @@ async function restore(event: Event) {
       <p v-else>Fill this in to get your protein goal.</p>
     </div>
 
-    <div class="pair">
-      <div class="field"><label for="sessions">Weights per week</label><NumberField id="sessions" v-model="sessions" whole /></div>
-      <div class="field"><label for="weekly">Minutes per week</label><NumberField id="weekly" v-model="minutes" whole /></div>
-    </div>
+    <section class="stack">
+      <h2>Your weekly goals</h2>
+      <div class="pair">
+        <div class="field"><label for="sessions">Weights sessions</label><NumberField id="sessions" v-model="sessions" whole placeholder="No goal" /></div>
+        <div class="field"><label for="weekly">Training minutes</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
+        <div class="field"><label for="sets">Sets per muscle</label><NumberField id="sets" v-model="setGoal" whole /></div>
+      </div>
+    </section>
 
     <fieldset>
       <legend>Priority muscles, get a higher weekly target</legend>

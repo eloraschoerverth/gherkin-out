@@ -81,7 +81,7 @@ function start(routine?: Routine) {
       <WorkoutRow v-for="w in doneToday" :key="w.id" :workout="w" />
     </ul>
 
-    <WeekTiles />
+    <WeekTiles @setup="settingsOpen = true" />
     <ProteinCard @setup="settingsOpen = true" />
 
     <MuscleCard @open="emit('openProgress')" />

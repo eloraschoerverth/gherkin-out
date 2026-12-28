@@ -79,7 +79,7 @@ function saveWeight() {
     </section>
 
     <section class="card stack">
-      <div class="between"><h2>Minutes</h2><p class="numeric"><strong>{{ total }}</strong> <span class="muted">of {{ data.settings.weeklyMinutes }}</span></p></div>
+      <div class="between"><h2>Minutes</h2><p class="numeric"><strong>{{ total }}</strong> <span class="muted">{{ data.settings.minuteGoal ? `of ${data.settings.minuteGoal}` : 'min' }}</span></p></div>
       <BarChart :bars="minutes" unit="min" :today="today" />
       <p v-if="byType.length" class="small muted numeric">{{ byType.map(([type, sum]) => `${WORKOUTS[type]} ${sum}`).join(' · ') }}</p>
     </section>

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { newId } from '../logic/id'
 import { formatNumber } from '../logic/numbers'
-import { addProtein, dailyProtein, data, proteinDays, proteinOn, today } from '../store'
+import { addProtein, dailyProtein, data, thisWeek, proteinOn, today } from '../store'
 import AppIcon from './AppIcon.vue'
 import BarChart from './BarChart.vue'
 import BottomSheet from './BottomSheet.vue'
@@ -42,7 +42,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
       <span class="muted">{{ dailyProtein ? `of ${dailyProtein} g` : 'g today' }}</span>
       <button v-if="!dailyProtein" type="button" class="link setup" @click="emit('setup')">Set your goal</button>
     </div>
-    <BarChart :bars="proteinDays.map(day => ({ day, value: proteinOn(day) }))" unit="g" :today="today" :goal="dailyProtein" />
+    <BarChart :bars="thisWeek.map(day => ({ day, value: proteinOn(day) }))" unit="g" :today="today" :goal="dailyProtein" />
     <div class="chips">
       <button v-for="food in data.foods" :key="food.id" type="button" class="chip" @click="addProtein(food.grams, food.label)">
         {{ food.label }} <span class="numeric gain">+{{ formatNumber(food.grams) }}</span>

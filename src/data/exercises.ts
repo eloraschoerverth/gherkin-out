@@ -1,10 +1,10 @@
 import type { FigureId } from '../figure/figures'
-import type { Exercise, Muscle } from '../types'
+import type { Exercise, Muscle, Source } from '../types'
 
 const exercise = (
   id: string, name: string, figure: FigureId, muscle: Muscle, secondary: Muscle[], equipment: string,
-  summary: string, steps: string[], tip: string, timed = false,
-): Exercise => ({ id, name, figure, muscle, secondary, equipment, summary, steps, tip, timed })
+  summary: string, steps: string[], tip: string, timed = false, sources: Source[] = [],
+): Exercise => ({ id, name, figure, muscle, secondary, equipment, summary, steps, tip, timed, sources })
 
 export const EXERCISES: Exercise[] = [
   // Quads
@@ -174,6 +174,14 @@ export const EXERCISES: Exercise[] = [
     'A split squat with your back foot on a bench. Tough, and very effective.',
     ['Rest the top of your back foot on a bench.', 'Lower until your front thigh is about level.', 'Push up through your whole front foot. Finish one side, then swap.'],
     'Wobbly? Hold one dumbbell and keep the other hand on something.'),
+  exercise('step-up', 'Step-up', 'stepUp', 'quads', ['glutes', 'hamstrings'], 'Dumbbells',
+    'Step onto a bench or box and let one leg do the lifting.',
+    ['Place your whole foot on a box that bends your knee to about 90°. Start lower if you are new to it.', 'Press through that foot until your leg is straight.', 'Lower yourself slowly. Finish one side, then swap.'],
+    'Use your back leg for balance only. Pushing off the floor takes the work away from your front leg.', false, [
+      { title: 'University of Sussex', url: 'https://www.sussex.ac.uk/sport/documents/7-step-ups.pdf' },
+      { title: 'BarBend', url: 'https://barbend.com/Step-Up/' },
+      { title: 'Garage Gym Reviews', url: 'https://www.garagegymreviews.com/step-up-exercise' },
+    ]),
   exercise('clamshell', 'Clamshell', 'clamshell', 'glutes', [], 'Bodyweight',
     'Open your knee like a shell to train the side of your glutes.',
     ['Lie on your side with bent knees, feet together.', 'Lift your top knee, keeping your feet touching.', 'Lower slowly. Finish one side, then swap.'],

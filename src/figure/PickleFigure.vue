@@ -2,16 +2,17 @@
 import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import { FLOOR, skeletonAt, type Figure, type Limb, type Point } from './rig'
 
-const props = withDefaults(defineProps<{ figure: Figure; playing?: boolean }>(), { playing: false })
+const props = withDefaults(defineProps<{ figure: Figure; playing?: boolean; /** Moment shown while paused. */ still?: number }>(), { playing: false, still: 0.85 })
 
 const CYCLE_MS = 2800
-const STILL = 0.85
-const progress = ref(STILL)
+const BEAT_MS = 360
+const progress = ref(props.still)
 let frame = 0
 
 function play(start: number) {
   frame = requestAnimationFrame(now => {
-    progress.value = (1 - Math.cos(((now - start) / CYCLE_MS) * Math.PI * 2)) / 2
+    const elapsed = now - start
+    progress.value = props.figure.beats ? elapsed / BEAT_MS : (1 - Math.cos((elapsed / CYCLE_MS) * Math.PI * 2)) / 2
     play(start)
   })
 }
@@ -19,7 +20,7 @@ function play(start: number) {
 watch(() => props.playing, playing => {
   cancelAnimationFrame(frame)
   if (playing) play(performance.now())
-  else progress.value = STILL
+  else progress.value = props.still
 }, { immediate: true })
 onUnmounted(() => cancelAnimationFrame(frame))
 

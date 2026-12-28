@@ -1,8 +1,8 @@
 import type { Day, Exercise, Muscle, SetLog, Workout } from '../types'
 
 export const GROWTH_SETS = 5
-export const IDEAL_SETS = 10
-export const PRIORITY_SETS = 15
+export const DEFAULT_SET_GOAL = 10
+export const PRIORITY_FACTOR = 1.5
 const SECONDARY_SHARE = 0.5
 
 export type Volume = Record<Muscle, number>

@@ -285,6 +285,12 @@ export const figures = {
     from: { hip: [100, 137], torso: -90, hand: [98, 146], foot: [151, 137], toe: -70, head: 8 },
     to: { hip: [100, 137], torso: -90, hand: [98, 146], foot: [107, 86], toe: -80, head: 8 },
   },
+  stepUp: {
+    view: 'side', load: 'dumbbell',
+    from: { hip: [90, 97], torso: 14, hand: [101, 97], foot: [118, 127], foot2: [84, 145] },
+    to: { hip: [114, 76], torso: 3, hand: [118, 77], foot: [118, 127], foot2: [106, 127] },
+    props: [{ kind: 'block', x: 100, y: 132, w: 44, h: 8 }],
+  },
 } satisfies Record<string, Figure>
 
 export type FigureId = keyof typeof figures

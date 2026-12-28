@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch } from 'vue'
 import AppIcon from './components/AppIcon.vue'
+import CelebrationSheet from './components/CelebrationSheet.vue'
 import WorkoutScreen from './components/WorkoutScreen.vue'
 import LibraryScreen from './screens/LibraryScreen.vue'
 import PlanScreen from './screens/PlanScreen.vue'
 import ProgressScreen from './screens/ProgressScreen.vue'
 import TodayScreen from './screens/TodayScreen.vue'
-import { data, saveFailed } from './store'
+import { celebrating, data, saveFailed } from './store'
 
 const tabs = [
   { id: 'today', label: 'Today', screen: TodayScreen },
@@ -36,6 +37,7 @@ watch([current, workoutOpen], () => window.scrollTo(0, 0), { flush: 'post' })
       </button>
     </nav>
   </template>
+  <CelebrationSheet v-if="celebrating" />
 </template>
 
 <style scoped>

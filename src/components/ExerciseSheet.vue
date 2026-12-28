@@ -52,6 +52,10 @@ function remove() {
     </ol>
     <p v-if="exercise.tip" class="tip">{{ exercise.tip }}</p>
 
+    <p v-if="exercise.sources?.length" class="small muted">Steps checked against
+      <template v-for="(source, i) in exercise.sources" :key="source.url">{{ i ? ', ' : '' }}<a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></template>
+    </p>
+
     <section v-if="reels.length" class="stack">
       <h2>Reels</h2>
       <a v-for="reel in reels" :key="reel.id" class="button" :href="reel.url" target="_blank" rel="noopener noreferrer">{{ reel.title }}</a>

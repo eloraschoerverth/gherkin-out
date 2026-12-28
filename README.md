@@ -4,7 +4,7 @@ A small web app for iPhone to track weight training, other workouts and protein.
 
 - **Today:** week overview, start a workout, log an activity, add protein
 - **Plan:** routines and a repeating week
-- **Exercises:** 50 animated how-tos, your own exercises
+- **Exercises:** 51 animated how-tos, your own exercises
 - **Progress:** weekly sets per muscle, minutes, strength trend
 
 All entries stay in the browser on the phone. There is no account or server, so save a backup now and then (Today → settings → Backup).
@@ -17,6 +17,11 @@ pnpm dev      # also reachable from a phone on the same Wi-Fi
 pnpm test
 pnpm build    # output in dist/
 ```
+
+### Adding an exercise
+
+- In the app: Exercises → New. Can borrow an existing animation.
+- With its own animation: run `/add-exercise <name>` in Claude Code. It reads at least two sources, writes the steps, draws the pickle and checks the result. `/add-exercise verify <name>` checks an existing one.
 
 Exercises live in `src/data/exercises.ts`. Each animation is two poses in `src/figure/figures.ts`; the figure moves between them.
 

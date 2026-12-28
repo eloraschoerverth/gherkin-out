@@ -38,6 +38,8 @@ export interface Figure {
   view: 'side' | 'front'
   from: Pose
   to: Pose
+  /** Loops through these instead of going back and forth. */
+  beats?: Pose[]
   /** Which way the elbow bends; -1 is backwards for hanging arms. */
   elbow?: 1 | -1
   load?: Load
@@ -105,8 +107,15 @@ const mirrorLimb = ({ root, joint, end }: Limb): Limb => ({
   root: mirror(root), joint: mirror(joint), end: mirror(end),
 })
 
+/** t counts beats, so 1.5 is halfway from the second to the third. */
+function poseOnBeat(beats: Pose[], t: number) {
+  const index = Math.floor(t)
+  const eased = (1 - Math.cos((t - index) * Math.PI)) / 2
+  return blend(beats[index % beats.length]!, beats[(index + 1) % beats.length]!, eased)
+}
+
 export function skeletonAt(figure: Figure, t: number): Skeleton {
-  const pose = blend(figure.from, figure.to, t)
+  const pose = figure.beats ? poseOnBeat(figure.beats, t) : blend(figure.from, figure.to, t)
   const neck = along(pose.hip, pose.torso, TORSO)
   const headAngle = pose.torso + pose.head
   const base = { hip: pose.hip, neck, head: along(neck, headAngle, NECK), headAngle, toe: pose.toe, farToe: pose.toe2 }
@@ -116,7 +125,8 @@ export function skeletonAt(figure: Figure, t: number): Skeleton {
     const arm = bendLimb(shift(neck, 11, 3), pose.hand, LIMB.arm, elbow)
     const leg = bendLimb(shift(pose.hip, 6), pose.foot, LIMB.leg, 1)
     const farArm = figure.from.hand2 ? bendLimb(shift(neck, -11, 3), pose.hand2, LIMB.arm, -elbow) : mirrorLimb(arm)
-    return { ...base, arm, leg, farArm, farLeg: mirrorLimb(leg) }
+    const farLeg = figure.from.foot2 ? bendLimb(shift(pose.hip, -6), pose.foot2, LIMB.leg, -1) : mirrorLimb(leg)
+    return { ...base, arm, leg, farArm, farLeg }
   }
   const separateFeet = figure.from.foot2 !== undefined
   return {

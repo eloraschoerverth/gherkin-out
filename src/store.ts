@@ -1,17 +1,17 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { EXERCISES, FAVOURITES } from './data/exercises'
 import { MUSCLE_KEYS } from './data/labels'
-import { addDays, toDay, weekDays } from './logic/dates'
+import { toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
 import { proteinGoal } from './logic/protein'
-import { GROWTH_SETS, IDEAL_SETS, minutesOn, performances, PRIORITY_SETS, weeklySets } from './logic/training'
+import { DEFAULT_SET_GOAL, GROWTH_SETS, minutesOn, performances, PRIORITY_FACTOR, weeklySets } from './logic/training'
 import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
 const STORAGE_KEY = 'workout-tracker'
 
 const emptyData = (): AppData => ({
   version: 1,
-  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], weeklyMinutes: 150, weeklySessions: 2 },
+  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], minuteGoal: null, sessionGoal: null, setGoal: DEFAULT_SET_GOAL },
   workouts: [],
   active: null,
   customExercises: [],
@@ -47,10 +47,27 @@ export function parseData(text: string): AppData | null {
     if (!isObject(value) || value.version !== 1 || !isObject(value.settings)) return null
     if (LISTS.some(key => !Array.isArray(value[key]))) return null
     const base = emptyData()
-    return { ...base, ...value, settings: { ...base.settings, ...value.settings } } as AppData
+    return adoptLibrary({ ...base, ...value, settings: { ...base.settings, ...value.settings } } as AppData)
   } catch {
     return null
   }
+}
+
+/** Own exercises that have since joined the library switch to that version and keep their history. */
+function adoptLibrary(saved: AppData): AppData {
+  const ids = new Map(saved.customExercises.flatMap(own => {
+    const match = EXERCISES.find(e => e.name.toLowerCase() === own.name.trim().toLowerCase())
+    return match ? [[own.id, match.id]] : []
+  }))
+  if (!ids.size) return saved
+  const swap = (id: string) => ids.get(id) ?? id
+  const unique = (list: string[]) => [...new Set(list.map(swap))]
+  for (const log of [...saved.workouts, ...(saved.active ? [saved.active] : [])].flatMap(w => w.exercises)) log.exerciseId = swap(log.exerciseId)
+  for (const item of saved.routines.flatMap(r => r.items)) item.exerciseId = swap(item.exerciseId)
+  for (const reel of saved.reels) reel.exerciseIds = unique(reel.exerciseIds)
+  saved.favourites = unique(saved.favourites)
+  saved.customExercises = saved.customExercises.filter(e => !ids.has(e.id))
+  return saved
 }
 
 function load(): AppData {
@@ -98,17 +115,19 @@ export const workoutsOn = (day: Day) => data.workouts.filter(w => w.day === day)
 export function muscleStatus(days: Day[]) {
   const volume = weeklySets(data.workouts, days, findExercise)
   return MUSCLE_KEYS.map(key => {
-    const target = data.settings.priorityMuscles.includes(key) ? PRIORITY_SETS : IDEAL_SETS
+    const { setGoal, priorityMuscles } = data.settings
+    const target = priorityMuscles.includes(key) ? Math.round(setGoal * PRIORITY_FACTOR) : setGoal
+    const minimum = Math.min(GROWTH_SETS, target)
     const sets = volume[key]
-    return { key, sets, target, enough: sets >= GROWTH_SETS, fill: Math.min(sets / target, 1) * 100, mark: (GROWTH_SETS / target) * 100 }
+    return { key, sets, target, enough: sets >= minimum, fill: Math.min(sets / target, 1) * 100, mark: (minimum / target) * 100 }
   })
 }
 
 export const weekStatus = computed(() => ({
   sessions: data.workouts.filter(w => w.type === 'strength' && thisWeek.value.includes(w.day)).length,
-  sessionGoal: data.settings.weeklySessions,
+  sessionGoal: data.settings.sessionGoal,
   minutes: thisWeek.value.reduce((sum, day) => sum + minutesOn(data.workouts, day), 0),
-  minuteGoal: data.settings.weeklyMinutes,
+  minuteGoal: data.settings.minuteGoal,
 }))
 
 export function lastSets(exerciseId: string, exceptWorkout?: string): SetLog[] {
@@ -155,9 +174,15 @@ export const doneExercises = (active: ActiveWorkout): ExerciseLog[] =>
 
 export function saveWorkout(workout: Workout) {
   const index = data.workouts.findIndex(w => w.id === workout.id)
-  if (index === -1) data.workouts.push(workout)
+  if (index === -1) {
+    data.workouts.push(workout)
+    celebrating.value = workout
+  }
   else data.workouts[index] = workout
 }
+
+/** The workout that was just finished, while the pickle dances. */
+export const celebrating = ref<Workout | null>(null)
 
 export function removeWorkout(id: string) {
   data.workouts = data.workouts.filter(w => w.id !== id)
@@ -183,8 +208,6 @@ export const dailyProtein = computed(() => {
 
 export const proteinOn = (day: Day) =>
   data.protein.filter(p => p.day === day).reduce((sum, p) => sum + p.grams, 0)
-
-export const proteinDays = computed(() => Array.from({ length: 7 }, (_, i) => addDays(today.value, i - 6)))
 
 export function addProtein(grams: number, label: string) {
   data.protein.push({ id: newId(), day: today.value, grams, label })

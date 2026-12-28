@@ -12,6 +12,11 @@ export type Goal = 'build' | 'strength' | 'maintain'
 /** Calendar day as YYYY-MM-DD in local time. */
 export type Day = string
 
+export interface Source {
+  title: string
+  url: string
+}
+
 export interface Exercise {
   id: string
   name: string
@@ -22,6 +27,8 @@ export interface Exercise {
   steps: string[]
   tip?: string
   figure?: string
+  /** Pages the steps were checked against. */
+  sources?: Source[]
   /** Timed exercises log seconds instead of reps. */
   timed?: boolean
   custom?: boolean
@@ -106,8 +113,11 @@ export interface Settings {
   heightCm: number | null
   goal: Goal
   priorityMuscles: Muscle[]
-  weeklyMinutes: number
-  weeklySessions: number
+  /** Weekly goals; null until the user sets one. */
+  minuteGoal: number | null
+  sessionGoal: number | null
+  /** Weekly sets to aim for per muscle. */
+  setGoal: number
 }
 
 export interface AppData {
