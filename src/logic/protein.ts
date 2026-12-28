@@ -13,7 +13,8 @@ export function leanMass(sex: Sex, heightCm: number, kg: number) {
     : 0.407 * kg + 0.267 * heightCm - 19.2
 }
 
-export function proteinGoal(sex: Sex, heightCm: number, kg: number, goal: Goal) {
+/** A suggestion only: the goal itself is whatever the user sets. */
+export function suggestProtein(sex: Sex, heightCm: number, kg: number, goal: Goal) {
   const grams = leanMass(sex, heightCm, kg) * GRAMS_PER_LEAN_KG[goal]
   const bounded = Math.min(Math.max(grams, kg * MIN_PER_KG), kg * MAX_PER_KG)
   return Math.round(bounded / 5) * 5

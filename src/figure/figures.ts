@@ -36,7 +36,7 @@ export const figures = {
     props: [seat, seatBack],
   },
   legCurl: {
-    view: 'side', load: 'ankle',
+    view: 'side', load: 'heel',
     from: { hip: [80, 109], torso: -8, hand: [84, 112], foot: [130, 108], toe: -45 },
     to: { hip: [80, 109], torso: -8, hand: [84, 112], foot: [98, 134], toe: 35 },
     props: [seat, seatBack],
@@ -277,8 +277,8 @@ export const figures = {
   },
   clamshell: {
     view: 'side', facesViewer: true,
-    from: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [146, 142], foot2: [147, 145], head: 14, toe2: 0 },
-    to: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [124, 141], foot2: [147, 145], head: 14, toe2: 0 },
+    from: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [134, 141], foot2: [135, 144], head: 14, knee: 0.25, knee2: 0.1 },
+    to: { hip: [100, 137], torso: -88, hand: [86, 128], foot: [134, 141], foot2: [135, 144], head: 14, knee: 1.15, knee2: 0.1 },
   },
   legRaise: {
     view: 'side',

@@ -3,7 +3,7 @@ import { EXERCISES, FAVOURITES } from './data/exercises'
 import { MUSCLE_KEYS } from './data/labels'
 import { toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
-import { proteinGoal } from './logic/protein'
+import { suggestProtein } from './logic/protein'
 import { DEFAULT_SET_GOAL, GROWTH_SETS, minutesOn, performances, PRIORITY_FACTOR, weeklySets } from './logic/training'
 import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
@@ -11,7 +11,7 @@ const STORAGE_KEY = 'workout-tracker'
 
 const emptyData = (): AppData => ({
   version: 1,
-  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], minuteGoal: null, sessionGoal: null, setGoal: DEFAULT_SET_GOAL },
+  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], minuteGoal: null, sessionGoal: null, proteinGoal: null, setGoal: DEFAULT_SET_GOAL },
   workouts: [],
   active: null,
   customExercises: [],
@@ -200,10 +200,13 @@ export function removeRoutine(id: string) {
 export const latestWeight = computed(() =>
   [...data.weighIns].sort((a, b) => a.day.localeCompare(b.day)).at(-1)?.kg ?? null)
 
-export const dailyProtein = computed(() => {
+export const dailyProtein = computed(() => data.settings.proteinGoal)
+
+/** Null until sex, height and weight are known. */
+export const suggestedProtein = computed(() => {
   const { sex, heightCm, goal } = data.settings
   if (!sex || !heightCm || !latestWeight.value) return null
-  return proteinGoal(sex, heightCm, latestWeight.value, goal)
+  return suggestProtein(sex, heightCm, latestWeight.value, goal)
 })
 
 export const proteinOn = (day: Day) =>

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
 import { parseNumber } from '../src/logic/numbers'
-import { proteinGoal } from '../src/logic/protein'
+import { EXERCISES, FAVOURITES } from '../src/data/exercises'
+import { suggestProtein } from '../src/logic/protein'
 import { cleanReelUrl } from '../src/logic/reels'
 import { performances, trend, weeklySets } from '../src/logic/training'
 import type { Exercise, SetLog, Workout } from '../src/types'
@@ -32,20 +33,20 @@ describe('dates', () => {
   })
 })
 
-describe('proteinGoal', () => {
+describe('suggestProtein', () => {
   it('lands in the evidence range of 1.6-2.2 g/kg for building muscle', () => {
     for (const [sex, cm, kg] of [['female', 168, 62], ['male', 180, 80], ['female', 160, 55]] as const) {
-      const perKg = proteinGoal(sex, cm, kg, 'build') / kg
+      const perKg = suggestProtein(sex, cm, kg, 'build') / kg
       expect(perKg).toBeGreaterThanOrEqual(1.6)
       expect(perKg).toBeLessThanOrEqual(2.25)
     }
   })
   it('responds to every input', () => {
-    const base = proteinGoal('female', 168, 65, 'build')
-    expect(proteinGoal('male', 168, 65, 'build')).toBeGreaterThan(base)
-    expect(proteinGoal('female', 178, 65, 'build')).toBeGreaterThan(base)
-    expect(proteinGoal('female', 168, 80, 'build')).toBeGreaterThan(base)
-    expect(proteinGoal('female', 168, 65, 'maintain')).toBeLessThan(base)
+    const base = suggestProtein('female', 168, 65, 'build')
+    expect(suggestProtein('male', 168, 65, 'build')).toBeGreaterThan(base)
+    expect(suggestProtein('female', 178, 65, 'build')).toBeGreaterThan(base)
+    expect(suggestProtein('female', 168, 80, 'build')).toBeGreaterThan(base)
+    expect(suggestProtein('female', 168, 65, 'maintain')).toBeLessThan(base)
   })
 })
 
@@ -86,4 +87,11 @@ it('parses numbers with comma or point', () => {
   expect(parseNumber('60')).toBe(60)
   expect(parseNumber('')).toBeNull()
   expect(parseNumber('1e5')).toBeNull()
+})
+
+it('has checked every favourite against two sites', () => {
+  for (const id of FAVOURITES) {
+    const sites = new Set(EXERCISES.find(e => e.id === id)?.sources?.map(s => new URL(s.url).hostname))
+    expect(sites.size, id).toBeGreaterThanOrEqual(2)
+  }
 })

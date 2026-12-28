@@ -35,7 +35,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
   <section class="card stack">
     <div class="between">
       <h2>Protein</h2>
-      <button type="button" class="link" @click="open = true">{{ entries.length ? 'Edit' : 'Add' }}</button>
+      <button type="button" class="button primary add" aria-label="Add protein" @click="open = true"><AppIcon name="plus" />Add</button>
     </div>
     <div class="amount numeric">
       <strong>{{ formatNumber(eaten) }}</strong>
@@ -49,7 +49,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
       </button>
     </div>
 
-    <BottomSheet v-if="open" title="Protein" @close="open = false">
+    <BottomSheet v-if="open" title="Add protein" @close="open = false">
       <form class="stack" @submit.prevent="add">
         <div class="pair">
           <div class="field"><label for="grams">Grams</label><NumberField id="grams" v-model="grams" /></div>
@@ -81,6 +81,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
 </template>
 
 <style scoped>
+.add { min-block-size: 44px; padding: 6px 16px 6px 12px; }
 .amount { display: flex; align-items: baseline; gap: 6px; }
 .amount strong { font-size: 2.2rem; font-weight: 650; line-height: 1; letter-spacing: -0.03em; }
 .setup { margin-inline-start: auto; }

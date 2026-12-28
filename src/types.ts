@@ -116,6 +116,8 @@ export interface Settings {
   /** Weekly goals; null until the user sets one. */
   minuteGoal: number | null
   sessionGoal: number | null
+  /** Grams a day; null until the user sets one. */
+  proteinGoal: number | null
   /** Weekly sets to aim for per muscle. */
   setGoal: number
 }

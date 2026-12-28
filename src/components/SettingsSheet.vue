@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { GOALS, MUSCLE_KEYS, MUSCLES } from '../data/labels'
-import { dailyProtein, data, exportData, latestWeight, logWeight, parseData, replaceData, today } from '../store'
+import { data, exportData, latestWeight, logWeight, parseData, replaceData, suggestedProtein, today } from '../store'
 import BottomSheet from './BottomSheet.vue'
 import NumberField from './NumberField.vue'
 
 const emit = defineEmits<{ close: [] }>()
 const weight = ref(latestWeight.value)
 /** Zero or empty means no goal. */
-const goalField = (key: 'sessionGoal' | 'minuteGoal') => computed({
+const goalField = (key: 'sessionGoal' | 'minuteGoal' | 'proteinGoal') => computed({
   get: (): number | null => data.settings[key],
   set: value => { data.settings[key] = value || null },
 })
@@ -19,6 +19,7 @@ const setGoal = computed({
 })
 const sessions = goalField('sessionGoal')
 const minutes = goalField('minuteGoal')
+const protein = goalField('proteinGoal')
 const importMessage = ref('')
 
 function saveWeight() {
@@ -62,42 +63,42 @@ async function restore(event: Event) {
 </script>
 
 <template>
-  <BottomSheet title="You" @close="emit('close')">
-    <div class="pair">
-      <div class="field"><label for="height">Height (cm)</label><NumberField id="height" v-model="data.settings.heightCm" /></div>
-      <div class="field"><label for="weight">Weight (kg)</label><NumberField id="weight" v-model="weight" @blur="saveWeight" /></div>
-    </div>
-    <fieldset>
-      <legend>Sex</legend>
-      <div class="chips">
-        <label class="chip"><input v-model="data.settings.sex" type="radio" name="sex" value="female">Female</label>
-        <label class="chip"><input v-model="data.settings.sex" type="radio" name="sex" value="male">Male</label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Goal</legend>
-      <div class="chips">
-        <label v-for="(name, key) in GOALS" :key="key" class="chip"><input v-model="data.settings.goal" type="radio" name="goal" :value="key">{{ name }}</label>
-      </div>
-    </fieldset>
-
-    <div class="result" aria-live="polite">
-      <template v-if="dailyProtein">
-        <p><strong>{{ dailyProtein }} g</strong> protein a day</p>
-        <details class="small"><summary>How is this worked out?</summary>
-          <p>Sex, height and weight give an estimate of your lean mass (Boer formula). Your goal sets the grams per kilo of it. It is a guide for healthy adults, not medical advice.</p>
-        </details>
-      </template>
-      <p v-else>Fill this in to get your protein goal.</p>
-    </div>
-
+  <BottomSheet title="Settings" @close="emit('close')">
     <section class="stack">
-      <h2>Your weekly goals</h2>
+      <h2>Your goals</h2>
       <div class="pair">
-        <div class="field"><label for="sessions">Weights sessions</label><NumberField id="sessions" v-model="sessions" whole placeholder="No goal" /></div>
-        <div class="field"><label for="weekly">Training minutes</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
+        <div class="field"><label for="protein">Protein a day (g)</label><NumberField id="protein" v-model="protein" whole placeholder="No goal" /></div>
+        <div class="field"><label for="sessions">Weights a week</label><NumberField id="sessions" v-model="sessions" whole placeholder="No goal" /></div>
+        <div class="field"><label for="weekly">Minutes a week</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
         <div class="field"><label for="sets">Sets per muscle</label><NumberField id="sets" v-model="setGoal" whole /></div>
       </div>
+      <details class="suggest">
+        <summary>Suggest a protein goal</summary>
+        <div class="stack">
+          <div class="pair">
+            <div class="field"><label for="height">Height (cm)</label><NumberField id="height" v-model="data.settings.heightCm" /></div>
+            <div class="field"><label for="weight">Weight (kg)</label><NumberField id="weight" v-model="weight" @blur="saveWeight" /></div>
+          </div>
+          <fieldset>
+            <legend>Sex</legend>
+            <div class="chips">
+              <label class="chip"><input v-model="data.settings.sex" type="radio" name="sex" value="female">Female</label>
+              <label class="chip"><input v-model="data.settings.sex" type="radio" name="sex" value="male">Male</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Training for</legend>
+            <div class="chips">
+              <label v-for="(name, key) in GOALS" :key="key" class="chip"><input v-model="data.settings.goal" type="radio" name="goal" :value="key">{{ name }}</label>
+            </div>
+          </fieldset>
+          <div v-if="suggestedProtein" class="between result" aria-live="polite">
+            <p><strong>{{ suggestedProtein }} g</strong> a day</p>
+            <button type="button" class="button primary" :disabled="protein === suggestedProtein" @click="protein = suggestedProtein">{{ protein === suggestedProtein ? 'In use' : 'Use this' }}</button>
+          </div>
+          <p class="muted small">Estimates your lean mass from sex, height and weight (Boer formula). A guide for healthy adults, not medical advice.</p>
+        </div>
+      </details>
     </section>
 
     <fieldset>

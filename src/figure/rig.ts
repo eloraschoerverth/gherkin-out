@@ -20,6 +20,9 @@ export interface Pose {
   /** Foot angle in degrees, 0 is flat. */
   toe?: number
   toe2?: number
+  /** How far the knee shows out of line: 1 is side on, 0 points at the viewer. */
+  knee?: number
+  knee2?: number
 }
 
 export type Prop =
@@ -31,7 +34,7 @@ export type Prop =
   /** Moves with the feet, for assisted pull-ups. */
   | { kind: 'platform' }
 
-export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle' | 'ball'
+export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle' | 'heel' | 'ball'
 
 export interface Figure {
   /** Front figures mirror one side; hand and foot describe the right one. */
@@ -98,8 +101,14 @@ export function blend(a: Pose, b: Pose, t: number): Required<Pose> {
     head: mix(a.head ?? 0, b.head ?? 0, t),
     toe: mix(a.toe ?? 0, b.toe ?? 0, t),
     toe2: mix(a.toe2 ?? a.toe ?? 0, b.toe2 ?? b.toe ?? 0, t),
+    knee: mix(a.knee ?? 1, b.knee ?? 1, t),
+    knee2: mix(a.knee2 ?? a.knee ?? 1, b.knee2 ?? b.knee ?? 1, t),
   }
 }
+
+/** Turns the bend of a limb towards the viewer. */
+const foreshorten = ({ root, joint, end }: Limb, amount: number): Limb =>
+  ({ root, joint: mixPoint(mixPoint(root, end, 0.5), joint, amount), end })
 
 const shift = ([x, y]: Point, dx: number, dy = 0): Point => [x + dx, y + dy]
 const mirror = ([x, y]: Point): Point => [200 - x, y]
@@ -132,8 +141,8 @@ export function skeletonAt(figure: Figure, t: number): Skeleton {
   return {
     ...base,
     arm: bendLimb(neck, pose.hand, LIMB.arm, elbow),
-    leg: bendLimb(pose.hip, pose.foot, LIMB.leg, 1),
+    leg: foreshorten(bendLimb(pose.hip, pose.foot, LIMB.leg, 1), pose.knee),
     farArm: bendLimb(shift(neck, 3), figure.from.hand2 ? pose.hand2 : shift(pose.hand, 4, -1), LIMB.arm, elbow),
-    farLeg: bendLimb(shift(pose.hip, 2), separateFeet ? pose.foot2 : shift(pose.foot, 6, -1), LIMB.leg, 1),
+    farLeg: foreshorten(bendLimb(shift(pose.hip, 2), separateFeet ? pose.foot2 : shift(pose.foot, 6, -1), LIMB.leg, 1), pose.knee2),
   }
 }

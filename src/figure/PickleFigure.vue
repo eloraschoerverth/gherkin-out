@@ -44,6 +44,13 @@ const middle = computed((): Point => {
   const [a, b] = [body.value.arm.end, body.value.farArm.end]
   return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
 })
+/** On the calf side, just above the shoe. */
+const heelPad = computed((): Point => {
+  const { joint, end } = body.value.leg
+  const [dx, dy] = [end[0] - joint[0], end[1] - joint[1]]
+  const length = Math.hypot(dx, dy)
+  return [end[0] - (dx * 6 + dy * 7) / length, end[1] - (dy * 6 - dx * 7) / length]
+})
 const cableEnd = (to: 'hand' | 'foot2') => (to === 'hand' ? body.value.arm.end : body.value.farLeg.end)
 </script>
 
@@ -117,6 +124,7 @@ const cableEnd = (to: 'hand' | 'foot2') => (to === 'hand' ? body.value.arm.end :
       <circle v-if="figure.load === 'barbell'" class="weight" :cx="body.arm.end[0]" :cy="body.arm.end[1]" :r="plateRadius" />
       <circle class="hub" :cx="body.arm.end[0]" :cy="body.arm.end[1]" r="3" />
     </template>
+    <circle v-else-if="figure.load === 'heel'" class="pad" :cx="heelPad[0]" :cy="heelPad[1]" r="5.5" />
     <circle v-else-if="figure.load === 'ankle'" class="pad" :cx="body.leg.end[0]" :cy="body.leg.end[1] - 7" r="5.5" />
     <circle v-else-if="figure.load === 'ball'" class="weight" :cx="middle[0]" :cy="middle[1]" r="8.5" />
     <g v-for="(end, i) in hands" v-else :key="i" :transform="place(end)">
