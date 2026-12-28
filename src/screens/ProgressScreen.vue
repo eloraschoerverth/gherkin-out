@@ -10,7 +10,7 @@ import { MUSCLES, WORKOUTS } from '../data/labels'
 import { addDays, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
-import { GROWTH_SETS, minutesOn, trend } from '../logic/training'
+import { minutesOn, trend } from '../logic/training'
 import { allExercises, dailyProtein, data, history, latestWeight, logWeight, muscleStatus, proteinOn, today } from '../store'
 import type { WorkoutType } from '../types'
 
@@ -26,7 +26,7 @@ const weekName = computed(() => {
 })
 
 const muscles = computed(() => muscleStatus(days.value))
-const enoughCount = computed(() => muscles.value.filter(m => m.enough).length)
+const reachedCount = computed(() => muscles.value.filter(m => m.reached).length)
 
 const minutes = computed(() => days.value.map(day => ({ day, value: minutesOn(data.workouts, day) })))
 const total = computed(() => minutes.value.reduce((sum, m) => sum + m.value, 0))
@@ -66,14 +66,14 @@ function saveWeight() {
 
     <section class="card stack">
       <div>
-        <h2>{{ enoughCount }} of {{ muscles.length }} muscle groups trained enough to grow</h2>
-        <p class="muted small">Sets per week. The line marks {{ GROWTH_SETS }}, a solid minimum.</p>
+        <h2>{{ reachedCount }} of {{ muscles.length }} muscle groups {{ data.settings.setGoal ? 'on goal' : 'trained' }}</h2>
+        <p class="muted small">Sets per week</p>
       </div>
       <ul class="muscles">
         <li v-for="m in muscles" :key="m.key">
           <span>{{ MUSCLES[m.key] }}</span>
-          <span class="bar"><span class="fill" :class="{ enough: m.enough }" :style="{ inlineSize: `${m.fill}%` }" /><span class="mark" :style="{ insetInlineStart: `${m.mark}%` }" /></span>
-          <span class="numeric count">{{ formatNumber(m.sets) }}<span class="muted">/{{ m.target }}</span></span>
+          <span class="bar"><span class="fill" :class="{ enough: m.reached }" :style="{ inlineSize: `${m.fill}%` }" /></span>
+          <span class="numeric count">{{ formatNumber(m.sets) }}<span v-if="m.target" class="muted">/{{ m.target }}</span></span>
         </li>
       </ul>
     </section>
@@ -135,7 +135,6 @@ function saveWeight() {
 .bar { position: relative; block-size: 12px; background: var(--sunken); border-radius: 4px; }
 .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--bar-soft); }
 .fill.enough { background: var(--accent); }
-.mark { position: absolute; inset-block: -3px; inline-size: 2px; background: var(--ink); opacity: 0.45; }
 .count { text-align: end; }
 .change { inline-size: 48px; text-align: end; font-weight: 600; }
 summary { min-block-size: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }

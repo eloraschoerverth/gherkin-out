@@ -111,15 +111,15 @@ export interface WeighIn {
 export interface Settings {
   sex: Sex | null
   heightCm: number | null
-  goal: Goal
+  /** Only used to suggest a protein goal. */
+  goal: Goal | null
   priorityMuscles: Muscle[]
-  /** Weekly goals; null until the user sets one. */
+  /** Goals are null until the user sets one. */
   minuteGoal: number | null
-  sessionGoal: number | null
-  /** Grams a day; null until the user sets one. */
+  /** Grams a day. */
   proteinGoal: number | null
   /** Weekly sets to aim for per muscle. */
-  setGoal: number
+  setGoal: number | null
 }
 
 export interface AppData {

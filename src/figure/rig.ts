@@ -43,6 +43,7 @@ export interface Figure {
   to: Pose
   /** Loops through these instead of going back and forth. */
   beats?: Pose[]
+  beatMs?: number
   /** Which way the elbow bends; -1 is backwards for hanging arms. */
   elbow?: 1 | -1
   load?: Load

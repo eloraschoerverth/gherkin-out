@@ -39,11 +39,8 @@ describe('reel answers', () => {
 })
 
 it('says what is left in the week', () => {
-  const goal = { sessionGoal: 2, minuteGoal: 150 }
-  expect(weekHeadline({ ...goal, sessions: 0, minutes: 0 })).toBe('A fresh week')
-  expect(weekHeadline({ ...goal, sessions: 1, minutes: 200 })).toBe('1 weights session to go')
-  expect(weekHeadline({ ...goal, sessions: 2, minutes: 100 })).toBe('50 minutes to go')
-  expect(weekHeadline({ ...goal, sessions: 3, minutes: 150 })).toBe('Week complete')
-  const none = { sessionGoal: null, minuteGoal: null }
-  expect(weekHeadline({ ...none, sessions: 1, minutes: 45 })).toBe('45 minutes so far')
+  expect(weekHeadline({ minutes: 0, minuteGoal: 90 })).toBe('A fresh week')
+  expect(weekHeadline({ minutes: 60, minuteGoal: 90 })).toBe('30 minutes to go')
+  expect(weekHeadline({ minutes: 90, minuteGoal: 90 })).toBe('Week complete')
+  expect(weekHeadline({ minutes: 45, minuteGoal: null })).toBe('45 minutes so far')
 })

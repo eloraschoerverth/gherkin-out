@@ -14,3 +14,15 @@ const beats: Pose[] = [
 ]
 
 export const dance: Figure = { view: 'front', from: beats[0]!, to: beats[1]!, beats }
+
+const stride = (hip: Pose['hip'], foot: Pose['foot'], foot2: Pose['foot'], toe: number, toe2: number, hand: Pose['hand'], hand2: Pose['hand']): Pose =>
+  ({ hip, torso: 9, foot, foot2, toe, toe2, hand, hand2 })
+
+const strides: Pose[] = [
+  stride([98, 101], [124, 139], [66, 130], -15, 60, [86, 86], [130, 76]),
+  stride([98, 97], [98, 145], [82, 122], 0, 50, [106, 92], [112, 90]),
+  stride([98, 101], [66, 130], [124, 139], 60, -15, [130, 76], [86, 86]),
+  stride([98, 97], [82, 122], [98, 145], 50, 0, [112, 90], [106, 92]),
+]
+
+export const run: Figure = { view: 'side', from: strides[0]!, to: strides[1]!, beats: strides, beatMs: 170 }

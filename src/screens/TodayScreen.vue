@@ -7,7 +7,6 @@ import ExerciseThumb from '../components/ExerciseThumb.vue'
 import MinutesCard from '../components/MinutesCard.vue'
 import MuscleCard from '../components/MuscleCard.vue'
 import ProteinCard from '../components/ProteinCard.vue'
-import SessionsCard from '../components/SessionsCard.vue'
 import SettingsSheet from '../components/SettingsSheet.vue'
 import WeekStrip from '../components/WeekStrip.vue'
 import WorkoutRow from '../components/WorkoutRow.vue'
@@ -83,7 +82,6 @@ function start(routine?: Routine) {
     </ul>
 
     <MinutesCard @setup="settingsOpen = true" />
-    <SessionsCard @setup="settingsOpen = true" />
     <ProteinCard @setup="settingsOpen = true" />
 
     <MuscleCard @open="emit('openProgress')" />

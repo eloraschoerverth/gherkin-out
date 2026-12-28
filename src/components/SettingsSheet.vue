@@ -8,18 +8,13 @@ import NumberField from './NumberField.vue'
 const emit = defineEmits<{ close: [] }>()
 const weight = ref(latestWeight.value)
 /** Zero or empty means no goal. */
-const goalField = (key: 'sessionGoal' | 'minuteGoal' | 'proteinGoal') => computed({
+const goalField = (key: 'minuteGoal' | 'proteinGoal' | 'setGoal') => computed({
   get: (): number | null => data.settings[key],
   set: value => { data.settings[key] = value || null },
 })
-/** Clearing the field while typing must not leave this one empty. */
-const setGoal = computed({
-  get: (): number | null => data.settings.setGoal,
-  set: value => { if (value) data.settings.setGoal = value },
-})
-const sessions = goalField('sessionGoal')
 const minutes = goalField('minuteGoal')
 const protein = goalField('proteinGoal')
+const sets = goalField('setGoal')
 const importMessage = ref('')
 
 function saveWeight() {
@@ -68,9 +63,8 @@ async function restore(event: Event) {
       <h2>Your goals</h2>
       <div class="pair">
         <div class="field"><label for="protein">Protein a day (g)</label><NumberField id="protein" v-model="protein" whole placeholder="No goal" /></div>
-        <div class="field"><label for="sessions">Weights a week</label><NumberField id="sessions" v-model="sessions" whole placeholder="No goal" /></div>
         <div class="field"><label for="weekly">Minutes a week</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
-        <div class="field"><label for="sets">Sets per muscle</label><NumberField id="sets" v-model="setGoal" whole /></div>
+        <div class="field"><label for="sets">Sets per muscle a week</label><NumberField id="sets" v-model="sets" whole placeholder="No goal" /></div>
       </div>
       <details class="suggest">
         <summary>Suggest a protein goal</summary>
@@ -101,8 +95,8 @@ async function restore(event: Event) {
       </details>
     </section>
 
-    <fieldset>
-      <legend>Priority muscles, get a higher weekly target</legend>
+    <fieldset v-if="sets">
+      <legend>Priority muscles, 1.5 times the sets</legend>
       <div class="chips">
         <label v-for="m in MUSCLE_KEYS" :key="m" class="chip"><input v-model="data.settings.priorityMuscles" type="checkbox" :value="m">{{ MUSCLES[m] }}</label>
       </div>

@@ -18,10 +18,10 @@ const strongest = computed(() => allExercises.value
   <button type="button" class="card stack" @click="emit('open')">
     <span class="between"><h2>Muscles this week</h2><AppIcon name="right" class="muted" /></span>
     <span class="grid">
-      <span v-for="m in muscles" :key="m.key" class="muscle" :class="{ enough: m.enough }">
+      <span v-for="m in muscles" :key="m.key" class="muscle" :class="{ enough: m.reached }">
         <span class="name">{{ MUSCLES[m.key] }}</span>
         <span class="bar"><span :style="{ inlineSize: `${m.fill}%` }" /></span>
-        <span class="visually-hidden">{{ m.sets }} of {{ m.target }} sets</span>
+        <span class="visually-hidden">{{ m.sets }}{{ m.target ? ` of ${m.target}` : '' }} sets</span>
       </span>
     </span>
     <span v-if="strongest" class="gain numeric">Getting stronger: {{ strongest.name.toLowerCase() }} <strong>+{{ strongest.change }}%</strong></span>

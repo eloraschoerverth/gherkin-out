@@ -43,7 +43,7 @@ const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !=
       <button v-if="!dailyProtein" type="button" class="link setup" @click="emit('setup')">Set your goal</button>
     </div>
     <BarChart :bars="thisWeek.map(day => ({ day, value: proteinOn(day) }))" unit="g" :today="today" :goal="dailyProtein" />
-    <div class="chips">
+    <div v-if="data.foods.length" class="chips">
       <button v-for="food in data.foods" :key="food.id" type="button" class="chip" @click="addProtein(food.grams, food.label)">
         {{ food.label }} <span class="numeric gain">+{{ formatNumber(food.grams) }}</span>
       </button>

@@ -27,6 +27,7 @@ Exercises live in `src/data/exercises.ts`. Each animation is two poses in `src/f
 
 ## How numbers are worked out
 
-- **Protein goal:** set by the user. The optional suggestion is lean mass from sex, height and weight (Boer formula), times 1.8-2.4 g per kg depending on the goal
+- **Goals:** all empty until the user sets them
+- **Protein goal:** the optional suggestion is lean mass from sex, height and weight (Boer formula), times 1.8-2.4 g per kg depending on the goal
 - **Sets per muscle:** ticked sets, counted half for muscles that only assist
 - **Strength trend:** estimated one-rep max (Epley) of the best set, over the last eight sessions

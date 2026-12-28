@@ -12,7 +12,7 @@ let frame = 0
 function play(start: number) {
   frame = requestAnimationFrame(now => {
     const elapsed = now - start
-    progress.value = props.figure.beats ? elapsed / BEAT_MS : (1 - Math.cos((elapsed / CYCLE_MS) * Math.PI * 2)) / 2
+    progress.value = props.figure.beats ? elapsed / (props.figure.beatMs ?? BEAT_MS) : (1 - Math.cos((elapsed / CYCLE_MS) * Math.PI * 2)) / 2
     play(start)
   })
 }

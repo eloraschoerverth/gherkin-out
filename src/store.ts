@@ -4,14 +4,14 @@ import { MUSCLE_KEYS } from './data/labels'
 import { toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
 import { suggestProtein } from './logic/protein'
-import { DEFAULT_SET_GOAL, GROWTH_SETS, minutesOn, performances, PRIORITY_FACTOR, weeklySets } from './logic/training'
+import { minutesOn, performances, PRIORITY_FACTOR, weeklySets } from './logic/training'
 import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
 const STORAGE_KEY = 'workout-tracker'
 
 const emptyData = (): AppData => ({
   version: 1,
-  settings: { sex: null, heightCm: null, goal: 'build', priorityMuscles: [], minuteGoal: null, sessionGoal: null, proteinGoal: null, setGoal: DEFAULT_SET_GOAL },
+  settings: { sex: null, heightCm: null, goal: null, priorityMuscles: [], minuteGoal: null, proteinGoal: null, setGoal: null },
   workouts: [],
   active: null,
   customExercises: [],
@@ -23,11 +23,7 @@ const emptyData = (): AppData => ({
   week: Array.from({ length: 7 }, () => []),
   reels: [],
   protein: [],
-  foods: [
-    { id: 'eggs', label: '2 eggs', grams: 13 },
-    { id: 'skyr', label: 'Skyr, 200 g', grams: 22 },
-    { id: 'shake', label: 'Protein shake', grams: 25 },
-  ],
+  foods: [],
   weighIns: [],
 })
 
@@ -114,18 +110,17 @@ export const workoutsOn = (day: Day) => data.workouts.filter(w => w.day === day)
 
 export function muscleStatus(days: Day[]) {
   const volume = weeklySets(data.workouts, days, findExercise)
+  const { setGoal, priorityMuscles } = data.settings
+  const most = Math.max(...MUSCLE_KEYS.map(key => volume[key]), 1)
   return MUSCLE_KEYS.map(key => {
-    const { setGoal, priorityMuscles } = data.settings
-    const target = priorityMuscles.includes(key) ? Math.round(setGoal * PRIORITY_FACTOR) : setGoal
-    const minimum = Math.min(GROWTH_SETS, target)
     const sets = volume[key]
-    return { key, sets, target, enough: sets >= minimum, fill: Math.min(sets / target, 1) * 100, mark: (minimum / target) * 100 }
+    const target = setGoal && (priorityMuscles.includes(key) ? Math.round(setGoal * PRIORITY_FACTOR) : setGoal)
+    // Without a goal the bars compare the muscles with each other.
+    return { key, sets, target, reached: target ? sets >= target : sets > 0, fill: Math.min(sets / (target || most), 1) * 100 }
   })
 }
 
 export const weekStatus = computed(() => ({
-  sessions: data.workouts.filter(w => w.type === 'strength' && thisWeek.value.includes(w.day)).length,
-  sessionGoal: data.settings.sessionGoal,
   minutes: thisWeek.value.reduce((sum, day) => sum + minutesOn(data.workouts, day), 0),
   minuteGoal: data.settings.minuteGoal,
 }))
@@ -205,7 +200,7 @@ export const dailyProtein = computed(() => data.settings.proteinGoal)
 /** Null until sex, height and weight are known. */
 export const suggestedProtein = computed(() => {
   const { sex, heightCm, goal } = data.settings
-  if (!sex || !heightCm || !latestWeight.value) return null
+  if (!sex || !heightCm || !goal || !latestWeight.value) return null
   return suggestProtein(sex, heightCm, latestWeight.value, goal)
 })
 
