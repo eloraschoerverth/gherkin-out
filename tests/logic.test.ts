@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import { addDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
+import { parseNumber } from '../src/logic/numbers'
+import { proteinGoal } from '../src/logic/protein'
+import { cleanReelUrl } from '../src/logic/reels'
+import { performances, trend, weeklySets } from '../src/logic/training'
+import type { Exercise, SetLog, Workout } from '../src/types'
+
+const set = (weight: number | null, reps: number, done = true): SetLog =>
+  ({ id: `${weight}-${reps}`, weight, reps, done })
+
+const workout = (day: string, sets: SetLog[], exerciseId = 'squat'): Workout => ({
+  id: day, type: 'strength', day, title: '', minutes: 45, calories: null, heartRate: null,
+  exercises: [{ id: day, exerciseId, sets }],
+})
+
+const squat: Exercise = {
+  id: 'squat', name: 'Squat', muscle: 'quads', secondary: ['glutes'],
+  equipment: '', summary: '', steps: [],
+}
+
+describe('dates', () => {
+  it('starts weeks on Monday', () => {
+    expect(startOfWeek('2026-12-28')).toBe('2026-12-28')
+    expect(startOfWeek('2027-01-03')).toBe('2026-12-28')
+    expect(weekdayIndex('2027-01-03')).toBe(6)
+    expect(weekDays('2026-12-30')).toHaveLength(7)
+  })
+  it('crosses daylight-saving changes', () => {
+    expect(addDays('2026-03-28', 2)).toBe('2026-03-30')
+    expect(addDays('2026-10-24', 2)).toBe('2026-10-26')
+  })
+})
+
+describe('proteinGoal', () => {
+  it('lands in the evidence range of 1.6-2.2 g/kg for building muscle', () => {
+    for (const [sex, cm, kg] of [['female', 168, 62], ['male', 180, 80], ['female', 160, 55]] as const) {
+      const perKg = proteinGoal(sex, cm, kg, 'build') / kg
+      expect(perKg).toBeGreaterThanOrEqual(1.6)
+      expect(perKg).toBeLessThanOrEqual(2.25)
+    }
+  })
+  it('responds to every input', () => {
+    const base = proteinGoal('female', 168, 65, 'build')
+    expect(proteinGoal('male', 168, 65, 'build')).toBeGreaterThan(base)
+    expect(proteinGoal('female', 178, 65, 'build')).toBeGreaterThan(base)
+    expect(proteinGoal('female', 168, 80, 'build')).toBeGreaterThan(base)
+    expect(proteinGoal('female', 168, 65, 'maintain')).toBeLessThan(base)
+  })
+})
+
+describe('training', () => {
+  const find = (id: string) => (id === 'squat' ? squat : undefined)
+  it('counts done sets, half for secondary muscles, only in the week', () => {
+    const volume = weeklySets(
+      [workout('2026-12-28', [set(40, 8), set(40, 8), set(40, 8, false)]), workout('2026-12-20', [set(40, 8)])],
+      weekDays('2026-12-28'), find,
+    )
+    expect(volume.quads).toBe(2)
+    expect(volume.glutes).toBe(1)
+  })
+  it('measures progress in weight, or reps without weight', () => {
+    const weighted = performances([workout('2026-12-28', [set(44, 8)]), workout('2026-12-21', [set(40, 8), set(30, 8)])], 'squat')
+    expect(weighted.map(p => p.day)).toEqual(['2026-12-21', '2026-12-28'])
+    expect(trend(weighted)).toBe(10)
+    expect(trend(performances([workout('2026-12-21', [set(null, 10)]), workout('2026-12-28', [set(null, 12)])], 'squat'))).toBe(20)
+    expect(trend([])).toBeNull()
+  })
+})
+
+describe('cleanReelUrl', () => {
+  it('strips tracking and accepts share text', () => {
+    expect(cleanReelUrl('Look https://www.instagram.com/reel/DAbc_1-x/?igsh=abc==')).toBe('https://www.instagram.com/reel/DAbc_1-x/')
+    expect(cleanReelUrl('instagram.com/reels/XYZ')).toBe('https://www.instagram.com/reel/XYZ/')
+    expect(cleanReelUrl('https://instagram.com/coach.name/reel/XYZ/')).toBe('https://www.instagram.com/reel/XYZ/')
+  })
+  it('rejects anything else', () => {
+    expect(cleanReelUrl('https://example.com/reel/x')).toBeNull()
+    expect(cleanReelUrl('https://www.instagram.com/someone/')).toBeNull()
+    expect(cleanReelUrl('javascript:alert(1)')).toBeNull()
+  })
+})
+
+it('parses numbers with comma or point', () => {
+  expect(parseNumber('12,5')).toBe(12.5)
+  expect(parseNumber('60')).toBe(60)
+  expect(parseNumber('')).toBeNull()
+  expect(parseNumber('1e5')).toBeNull()
+})

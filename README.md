@@ -1,5 +1,27 @@
 # Workout Tracker
 
-A lightweight iPhone app for tracking workouts.
+A small web app for iPhone to track weight training, other workouts and protein. The focus is building muscle, not losing weight.
 
-For personal use: installed directly from Xcode, not published on the App Store.
+- **Today:** start a workout, log an activity, add protein
+- **Plan:** routines and a repeating week
+- **Exercises:** 35 animated how-tos, your own exercises, saved Instagram reels
+- **Progress:** weekly sets per muscle, minutes, strength trend
+
+All entries stay in the browser on the phone. There is no account or server, so save a backup now and then (Today → settings → Backup).
+
+## Development
+
+```sh
+pnpm install
+pnpm dev      # also reachable from a phone on the same Wi-Fi
+pnpm test
+pnpm build    # output in dist/
+```
+
+Exercises live in `src/data/exercises.ts`. Each animation is two poses in `src/figure/figures.ts`; the figure moves between them.
+
+## How numbers are worked out
+
+- **Protein goal:** lean mass from sex, height and weight (Boer formula), times 1.8-2.4 g per kg depending on the goal
+- **Sets per muscle:** ticked sets, counted half for muscles that only assist
+- **Strength trend:** estimated one-rep max (Epley) of the best set, over the last eight sessions

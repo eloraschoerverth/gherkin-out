@@ -1,0 +1,123 @@
+export type Muscle =
+  | 'quads' | 'hamstrings' | 'glutes' | 'calves'
+  | 'back' | 'chest' | 'shoulders'
+  | 'biceps' | 'triceps' | 'core'
+
+export type ActivityType = 'running' | 'swimming' | 'spinning' | 'pilates' | 'other'
+export type WorkoutType = ActivityType | 'strength'
+
+export type Sex = 'female' | 'male'
+export type Goal = 'build' | 'strength' | 'maintain'
+
+/** Calendar day as YYYY-MM-DD in local time. */
+export type Day = string
+
+export interface Exercise {
+  id: string
+  name: string
+  muscle: Muscle
+  secondary: Muscle[]
+  equipment: string
+  summary: string
+  steps: string[]
+  tip?: string
+  figure?: string
+  /** Timed exercises log seconds instead of reps. */
+  timed?: boolean
+  custom?: boolean
+}
+
+export interface SetLog {
+  id: string
+  weight: number | null
+  reps: number | null
+  done: boolean
+}
+
+export interface ExerciseLog {
+  id: string
+  exerciseId: string
+  sets: SetLog[]
+}
+
+export interface Workout {
+  id: string
+  type: WorkoutType
+  day: Day
+  title: string
+  minutes: number
+  calories: number | null
+  heartRate: number | null
+  exercises: ExerciseLog[]
+}
+
+export interface ActiveWorkout {
+  startedAt: number
+  /** Set when an already saved workout is being edited. */
+  editing: Workout | null
+  title: string
+  exercises: ExerciseLog[]
+}
+
+export interface RoutineItem {
+  exerciseId: string
+  sets: number
+}
+
+export interface Routine {
+  id: string
+  name: string
+  items: RoutineItem[]
+}
+
+export type Planned =
+  | { kind: 'routine'; routineId: string }
+  | { kind: 'activity'; type: ActivityType }
+
+export interface Reel {
+  id: string
+  url: string
+  title: string
+  exerciseIds: string[]
+}
+
+export interface ProteinEntry {
+  id: string
+  day: Day
+  grams: number
+  label: string
+}
+
+export interface ProteinFood {
+  id: string
+  label: string
+  grams: number
+}
+
+export interface WeighIn {
+  day: Day
+  kg: number
+}
+
+export interface Settings {
+  sex: Sex | null
+  heightCm: number | null
+  goal: Goal
+  priorityMuscles: Muscle[]
+  weeklyMinutes: number
+}
+
+export interface AppData {
+  version: 1
+  settings: Settings
+  workouts: Workout[]
+  active: ActiveWorkout | null
+  customExercises: Exercise[]
+  routines: Routine[]
+  /** Monday first, seven entries. */
+  week: Planned[][]
+  reels: Reel[]
+  protein: ProteinEntry[]
+  foods: ProteinFood[]
+  weighIns: WeighIn[]
+}
