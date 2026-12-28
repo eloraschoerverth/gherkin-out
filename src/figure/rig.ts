@@ -37,6 +37,8 @@ export type Prop =
   | { kind: 'bike'; crank: Point }
   | { kind: 'water'; y: number }
   | { kind: 'mat' }
+  /** Held in the hands, looped around the feet. */
+  | { kind: 'band' }
 
 export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle' | 'heel' | 'ball'
 

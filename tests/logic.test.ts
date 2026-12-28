@@ -148,8 +148,8 @@ describe('Apple Health', () => {
 })
 
 it('recognises activities by name', () => {
-  expect(['Morning run', 'Swimming', 'Indoor cycling', 'Hot yoga', 'Climbing', 'Crunches'].map(n => activityKind('x', n)))
-    .toEqual(['running', 'swimming', 'spinning', 'yoga', 'other', 'other'])
+  expect(['Morning run', 'Swimming', 'Indoor cycling', 'Hot yoga', 'Reformer pilates', 'Climbing', 'Crunches'].map(n => activityKind('x', n)))
+    .toEqual(['running', 'swimming', 'spinning', 'yoga', 'pilates', 'other', 'other'])
   expect(usuallyVigorous('Spinning')).toBe(true)
   expect(usuallyVigorous('Yoga')).toBe(false)
 })

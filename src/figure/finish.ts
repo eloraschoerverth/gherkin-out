@@ -48,6 +48,14 @@ const yoga = loop({
   beats: [dog, { ...dog, hip: [91, 100] }, dog, fold, reach, heart, { ...heart, torso: 2 }, heart, reach, fold],
 })
 
+const seated: Pose = { hip: [70, 135], torso: 6, head: -4, hand: [106, 106], foot: [121, 142], toe: -78 }
+const pulled: Pose = { ...seated, torso: -8, head: 2, hand: [82, 108] }
+const rolledBack: Pose = { ...seated, torso: -34, head: 22, hand: [80, 112] }
+const pilates = loop({
+  view: 'side', beatMs: 650, face: 'joy', facesViewer: true, props: [{ kind: 'mat' }, { kind: 'band' }],
+  beats: [seated, pulled, seated, pulled, rolledBack, rolledBack, pulled],
+})
+
 /** The bar stays over the chest so the face shows. */
 const weights: Figure = {
   ...figures.benchPress, face: 'joy', facesViewer: true, sweat: true,
@@ -60,6 +68,7 @@ export const FINISHES: Record<ActivityKind, { figure: Figure; line: string }> = 
   running: { figure: running, line: 'Phew… so worth it!' },
   swimming: { figure: swimming, line: 'Went swimmingly!' },
   yoga: { figure: yoga, line: 'Ahh… so relaxed' },
+  pilates: { figure: pilates, line: 'Core of steel!' },
   weights: { figure: weights, line: 'Strong like Gherki!' },
   other: { figure: dance, line: 'Good one!' },
 }

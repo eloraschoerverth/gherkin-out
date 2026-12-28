@@ -88,6 +88,7 @@ const cableEnd = (to: 'hand' | 'foot2') => (to === 'hand' ? body.value.arm.end :
         <path class="crank" :d="`M${body.leg.end}L${body.farLeg.end}`" /><circle class="hub" :cx="prop.crank[0]" :cy="prop.crank[1]" r="3.4" />
       </g>
       <rect v-else-if="prop.kind === 'mat'" class="mat" x="40" y="148.5" width="126" height="5" rx="2.5" />
+      <template v-else-if="prop.kind === 'band'" />
       <g v-else-if="prop.kind === 'water'" :clip-path="`url(#${skinId}-pool)`"><g :transform="`translate(0 ${prop.y - 5})`"><path class="water back" :d="wave" /></g></g>
       <g v-else-if="prop.kind === 'plate'" :transform="place(body.leg.end, prop.angle)"><line class="backrest" x1="11" x2="11" y1="-24" y2="14" /></g>
     </template>
@@ -153,6 +154,7 @@ const cableEnd = (to: 'hand' | 'foot2') => (to === 'hand' ? body.value.arm.end :
       <circle v-if="!armsBehind" class="hand" r="3.8" />
     </g>
     <template v-for="(prop, i) in figure.props" :key="`front-${i}`">
+      <path v-if="prop.kind === 'band'" class="band-loop" :d="`M${body.arm.end}L${body.leg.end[0] + 5} ${body.leg.end[1] - 5}L${body.farArm.end}`" />
       <g v-if="prop.kind === 'water'" :clip-path="`url(#${skinId}-pool)`"><g :transform="`translate(0 ${prop.y})`"><path class="water" :d="wave" /></g></g>
     </template>
     <g v-if="figure.sweat" :transform="place(body.head)">
@@ -192,6 +194,7 @@ path, line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .saddle { stroke: var(--line); stroke-width: 6; }
 .wheel { fill: #fffdf6; stroke: var(--line); stroke-width: 4; }
 .spokes { stroke: var(--line); stroke-width: 1.4; }
+.band-loop { stroke: #ee6f52; stroke-width: 3; }
 .mat { fill: #54409a; }
 .water { fill: #4a9fdc; opacity: 0.72; }
 .water.back { fill: #7cc6e0; opacity: 1; }
