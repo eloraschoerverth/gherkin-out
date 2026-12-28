@@ -44,6 +44,7 @@ const observer = new IntersectionObserver(([entry]) => {
 onMounted(() => { if (card.value) observer.observe(card.value) })
 onUnmounted(() => { observer.disconnect(); clearTimeout(timer) })
 
+const explaining = ref(false)
 const listing = ref(false)
 const workouts = computed(() => data.workouts.filter(w => thisWeek.value.includes(w.day)).sort((a, b) => b.day.localeCompare(a.day)))
 </script>
@@ -52,7 +53,10 @@ const workouts = computed(() => data.workouts.filter(w => thisWeek.value.include
   <section ref="card" class="card" :style="{ '--share': seen ? share : 0, '--run': `${RUN_MS}ms` }">
     <div class="between">
       <h2>Minutes this week</h2>
-      <button v-if="!goal" type="button" class="link" @click="emit('setup')">Set a goal</button>
+      <div class="row corner">
+        <button v-if="!goal" type="button" class="link" @click="emit('setup')">Set a goal</button>
+        <button type="button" class="help" aria-label="How this is counted" @click="explaining = true"><span aria-hidden="true">?</span></button>
+      </div>
     </div>
     <p class="numeric total"><strong>{{ weekStatus.minutes }}</strong> <span class="muted">{{ goal ? `of ${goal} min` : 'min' }}</span></p>
     <div class="track" aria-hidden="true">
@@ -61,9 +65,14 @@ const workouts = computed(() => data.workouts.filter(w => thisWeek.value.include
       <div class="bar"><div class="done"><span v-for="p in parts" :key="p.type" :style="{ flexGrow: p.active, background: p.colour }" /></div></div>
     </div>
     <ul v-if="parts.length" class="legend small numeric">
-      <li v-for="p in parts" :key="p.type"><span class="dot" :style="{ background: p.colour }" />{{ p.name }} <strong>{{ p.minutes }}</strong><span v-if="p.vigorous" class="muted">× 2</span></li>
+      <li v-for="p in parts" :key="p.type"><span class="dot" :style="{ background: p.colour }" />{{ p.name }} <strong>{{ p.active }}</strong></li>
     </ul>
     <button v-if="workouts.length" type="button" class="link" @click="listing = true">Edit or delete</button>
+    <BottomSheet v-if="explaining" title="How minutes count" dismissable @close="explaining = false">
+      <p>One minute of intense exercise, like running, swimming or spinning, counts as two. So a 30 minute run adds 60.</p>
+      <p>The World Health Organization recommends at least 150 minutes of moderate or 75 minutes of intense activity a week, or a mix of both.</p>
+      <a class="button wide" href="https://www.who.int/initiatives/behealthy/physical-activity" target="_blank" rel="noopener noreferrer">Read it at the WHO</a>
+    </BottomSheet>
     <BottomSheet v-if="listing && workouts.length" title="This week" dismissable @close="listing = false">
       <ul class="list"><WorkoutRow v-for="w in workouts" :key="w.id" :workout="w" show-day /></ul>
     </BottomSheet>
@@ -71,6 +80,10 @@ const workouts = computed(() => data.workouts.filter(w => thisWeek.value.include
 </template>
 
 <style scoped>
+/* A small circle in a finger-sized button. */
+.corner { gap: 4px; }
+.help { display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin: -10px -10px -10px 0; }
+.help span { inline-size: 26px; line-height: 26px; border-radius: 50%; background: var(--sunken); font-size: 0.875rem; font-weight: 650; }
 .total { margin-block-start: 6px; }
 .total strong { font-size: 2.75rem; line-height: 1; font-weight: 650; letter-spacing: -0.05em; }
 .track { position: relative; padding-block-start: 78px; }

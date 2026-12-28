@@ -4,7 +4,7 @@ import { FINISHES } from '../figure/finish'
 import PickleFigure from '../figure/PickleFigure.vue'
 import { activityKind } from '../logic/activity'
 import { formatNumber } from '../logic/numbers'
-import { activeMinutes, celebrating, describeType } from '../store'
+import { celebrating, describeType } from '../store'
 
 const dialog = ref<HTMLDialogElement | null>(null)
 onMounted(() => dialog.value?.showModal())
@@ -30,7 +30,6 @@ const facts = computed(() => {
   const lifted = sets.reduce((sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0), 0)
   return [
     { value: workout.minutes, label: 'min' },
-    ...(activeMinutes(workout) > workout.minutes ? [{ value: activeMinutes(workout), label: 'counted' }] : []),
     ...(sets.length ? [{ value: sets.length, label: sets.length === 1 ? 'set' : 'sets' }] : []),
     ...(lifted ? [{ value: formatNumber(Math.round(lifted)), label: 'kg lifted' }] : []),
   ]

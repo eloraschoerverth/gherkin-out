@@ -68,7 +68,6 @@ async function restore(event: Event) {
         <div class="field"><label for="weekly">Minutes a week</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
         <div class="field"><label for="sets">Sets per muscle a week</label><NumberField id="sets" v-model="sets" whole placeholder="No goal" /></div>
       </div>
-      <p class="muted small">High-intensity minutes, like running, count double.</p>
       <details class="suggest">
         <summary>Suggest a protein goal</summary>
         <div class="stack">
