@@ -33,6 +33,10 @@ export type Prop =
   | { kind: 'plate'; angle: number }
   /** Moves with the feet, for assisted pull-ups. */
   | { kind: 'platform' }
+  /** The pedals follow the feet. */
+  | { kind: 'bike'; crank: Point }
+  | { kind: 'water'; y: number }
+  | { kind: 'mat' }
 
 export type Load = 'barbell' | 'bigbar' | 'dumbbell' | 'handle' | 'widebar' | 'ankle' | 'heel' | 'ball'
 
@@ -44,11 +48,16 @@ export interface Figure {
   /** Loops through these instead of going back and forth. */
   beats?: Pose[]
   beatMs?: number
+  /** Moves evenly through the beats, for things that turn. */
+  steady?: boolean
+  face?: 'joy' | 'calm'
+  sweat?: boolean
+  goggles?: boolean
   /** Which way the elbow bends; -1 is backwards for hanging arms. */
   elbow?: 1 | -1
   load?: Load
   /** Draws the arms behind the head so they don't hide the face. */
-  armsBehind?: boolean
+  armsBehind?: boolean | 'upside-down'
   /** Side figures that look at the viewer, such as lying on one side. */
   facesViewer?: boolean
   props?: Prop[]
@@ -118,14 +127,14 @@ const mirrorLimb = ({ root, joint, end }: Limb): Limb => ({
 })
 
 /** t counts beats, so 1.5 is halfway from the second to the third. */
-function poseOnBeat(beats: Pose[], t: number) {
+function poseOnBeat(beats: Pose[], t: number, steady = false) {
   const index = Math.floor(t)
-  const eased = (1 - Math.cos((t - index) * Math.PI)) / 2
+  const eased = steady ? t - index : (1 - Math.cos((t - index) * Math.PI)) / 2
   return blend(beats[index % beats.length]!, beats[(index + 1) % beats.length]!, eased)
 }
 
 export function skeletonAt(figure: Figure, t: number): Skeleton {
-  const pose = figure.beats ? poseOnBeat(figure.beats, t) : blend(figure.from, figure.to, t)
+  const pose = figure.beats ? poseOnBeat(figure.beats, t, figure.steady) : blend(figure.from, figure.to, t)
   const neck = along(pose.hip, pose.torso, TORSO)
   const headAngle = pose.torso + pose.head
   const base = { hip: pose.hip, neck, head: along(neck, headAngle, NECK), headAngle, toe: pose.toe, farToe: pose.toe2 }

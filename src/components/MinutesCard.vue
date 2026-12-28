@@ -2,7 +2,9 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { dance, run } from '../figure/dance'
 import PickleFigure from '../figure/PickleFigure.vue'
-import { minutesByType, thisWeek, weekStatus } from '../store'
+import BottomSheet from './BottomSheet.vue'
+import WorkoutRow from './WorkoutRow.vue'
+import { data, minutesByType, thisWeek, weekStatus } from '../store'
 
 const emit = defineEmits<{ setup: [] }>()
 
@@ -41,6 +43,9 @@ const observer = new IntersectionObserver(([entry]) => {
 }, { threshold: 0.6 })
 onMounted(() => { if (card.value) observer.observe(card.value) })
 onUnmounted(() => { observer.disconnect(); clearTimeout(timer) })
+
+const listing = ref(false)
+const workouts = computed(() => data.workouts.filter(w => thisWeek.value.includes(w.day)).sort((a, b) => b.day.localeCompare(a.day)))
 </script>
 
 <template>
@@ -53,11 +58,15 @@ onUnmounted(() => { observer.disconnect(); clearTimeout(timer) })
     <div class="track" aria-hidden="true">
       <PickleFigure class="runner" :figure="mood === 'running' ? run : dance" :playing="mood !== 'still'" :still="1" />
       <svg v-if="goal" class="flag" viewBox="0 0 24 44"><path class="pole" d="M4 2V44" /><path class="cloth" :class="{ reached }" d="M4 3H22L17 10L22 17H4Z" /></svg>
-      <div class="bar"><div class="done"><span v-for="p in parts" :key="p.type" :style="{ flexGrow: p.minutes, background: p.colour }" /></div></div>
+      <div class="bar"><div class="done"><span v-for="p in parts" :key="p.type" :style="{ flexGrow: p.active, background: p.colour }" /></div></div>
     </div>
     <ul v-if="parts.length" class="legend small numeric">
-      <li v-for="p in parts" :key="p.type"><span class="dot" :style="{ background: p.colour }" />{{ p.name }} <strong>{{ p.minutes }}</strong></li>
+      <li v-for="p in parts" :key="p.type"><span class="dot" :style="{ background: p.colour }" />{{ p.name }} <strong>{{ p.minutes }}</strong><span v-if="p.vigorous" class="muted">× 2</span></li>
     </ul>
+    <button v-if="workouts.length" type="button" class="link" @click="listing = true">Edit or delete</button>
+    <BottomSheet v-if="listing && workouts.length" title="This week" dismissable @close="listing = false">
+      <ul class="list"><WorkoutRow v-for="w in workouts" :key="w.id" :workout="w" show-day /></ul>
+    </BottomSheet>
   </section>
 </template>
 

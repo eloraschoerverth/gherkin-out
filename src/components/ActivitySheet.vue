@@ -62,7 +62,7 @@ function save() {
           <button type="button" class="chip new" @click="typeSheet = true"><AppIcon name="plus" />New type</button>
         </div>
         <p v-if="missingType" class="error" role="alert">Pick a type.</p>
-        <button v-if="selected" type="button" class="link small" @click="typeSheet = selected">Edit “{{ selected.name }}”</button>
+        <button v-if="selected" type="button" class="link small" @click="typeSheet = selected">Edit or delete “{{ selected.name }}”</button>
       </fieldset>
       <div class="pair">
         <div class="field">

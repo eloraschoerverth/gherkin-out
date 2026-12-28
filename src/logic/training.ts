@@ -67,6 +67,3 @@ export function trend(history: Performance[]): number | null {
   if (!first || !last || recent.length < 2 || first.score === 0) return null
   return Math.round((last.score / first.score - 1) * 100)
 }
-
-export const minutesOn = (workouts: Workout[], day: Day) =>
-  workouts.filter(w => w.day === day).reduce((sum, w) => sum + w.minutes, 0)

@@ -12,14 +12,15 @@ export const COLOURS = [
   { name: 'Purple', value: '#54409a' }, { name: 'Teal', value: '#2b9c8f' }, { name: 'Coral', value: '#ee8a6a' },
   { name: 'Navy', value: '#274b78' }, { name: 'Grey', value: '#7d8478' },
 ] as const
-export const STRENGTH = { name: 'Weights', colour: '#5c9632' }
+export const STRENGTH = { name: 'Weights', colour: '#5c9632', vigorous: false }
 
 /** To start with; from then on the list belongs to the user. */
 export const STARTER_ACTIVITIES: ActivityType[] = [
-  { id: 'running', name: 'Running', colour: '#eba636' },
-  { id: 'swimming', name: 'Swimming', colour: '#4a9fdc' },
-  { id: 'spinning', name: 'Spinning', colour: '#b03a24' },
-  { id: 'pilates', name: 'Pilates', colour: '#54409a' },
+  { id: 'running', name: 'Running', colour: '#eba636', vigorous: true },
+  { id: 'swimming', name: 'Swimming', colour: '#4a9fdc', vigorous: true },
+  { id: 'spinning', name: 'Spinning', colour: '#b03a24', vigorous: true },
+  { id: 'pilates', name: 'Pilates', colour: '#54409a', vigorous: false },
+  { id: 'yoga', name: 'Yoga', colour: '#2b9c8f', vigorous: false },
 ]
 
 export const GOALS: Record<Goal, string> = {

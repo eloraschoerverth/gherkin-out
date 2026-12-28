@@ -8,6 +8,8 @@ export interface ActivityType {
   id: string
   name: string
   colour: string
+  /** Intense: its minutes count double towards the goal. */
+  vigorous: boolean
 }
 /** 'strength' or the id of an activity type. */
 export type WorkoutType = string
@@ -62,6 +64,10 @@ export interface Workout {
   calories: number | null
   heartRate: number | null
   exercises: ExerciseLog[]
+  /** Set when Apple Health has this workout too. */
+  healthId?: string
+  /** Kept from its type when that is deleted. */
+  vigorous?: boolean
 }
 
 export interface ActiveWorkout {
@@ -143,4 +149,6 @@ export interface AppData {
   protein: ProteinEntry[]
   foods: ProteinFood[]
   weighIns: WeighIn[]
+  /** Health workouts the user deleted, so they don't come back. */
+  removedHealth: string[]
 }

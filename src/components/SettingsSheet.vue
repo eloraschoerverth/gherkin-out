@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { GOALS, MUSCLE_KEYS, MUSCLES } from '../data/labels'
 import { data, exportData, latestWeight, logWeight, parseData, replaceData, suggestedProtein, today } from '../store'
 import BottomSheet from './BottomSheet.vue'
+import HealthSheet from './HealthSheet.vue'
 import NumberField from './NumberField.vue'
 
 const emit = defineEmits<{ close: [] }>()
@@ -15,6 +16,7 @@ const goalField = (key: 'minuteGoal' | 'proteinGoal' | 'setGoal') => computed({
 const minutes = goalField('minuteGoal')
 const protein = goalField('proteinGoal')
 const sets = goalField('setGoal')
+const healthOpen = ref(false)
 const importMessage = ref('')
 
 function saveWeight() {
@@ -66,6 +68,7 @@ async function restore(event: Event) {
         <div class="field"><label for="weekly">Minutes a week</label><NumberField id="weekly" v-model="minutes" whole placeholder="No goal" /></div>
         <div class="field"><label for="sets">Sets per muscle a week</label><NumberField id="sets" v-model="sets" whole placeholder="No goal" /></div>
       </div>
+      <p class="muted small">High-intensity minutes, like running, count double.</p>
       <details class="suggest">
         <summary>Suggest a protein goal</summary>
         <div class="stack">
@@ -104,6 +107,8 @@ async function restore(event: Event) {
 
     <button type="button" class="button primary wide" @click="done">Done</button>
 
+    <button type="button" class="button wide" @click="healthOpen = true">Import from Apple Health</button>
+
     <details class="backup">
       <summary>Backup file</summary>
       <div class="stack">
@@ -115,6 +120,7 @@ async function restore(event: Event) {
       </div>
     </details>
     <p v-if="importMessage" class="small" role="status">{{ importMessage }}</p>
+    <HealthSheet v-if="healthOpen" @close="healthOpen = false" />
   </BottomSheet>
 </template>
 

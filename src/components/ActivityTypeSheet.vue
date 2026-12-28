@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { COLOURS } from '../data/labels'
+import { usuallyVigorous } from '../logic/activity'
 import { data, removeActivityType, saveActivityType } from '../store'
 import type { ActivityType } from '../types'
 import BottomSheet from './BottomSheet.vue'
@@ -11,7 +12,9 @@ const emit = defineEmits<{ close: []; saved: [id: string] }>()
 const form = reactive({
   name: props.type?.name ?? '',
   colour: props.type?.colour ?? COLOURS.find(c => !data.activityTypes.some(t => t.colour === c.value))?.value ?? COLOURS[0].value,
+  vigorous: props.type?.vigorous ?? false,
 })
+watch(() => form.name, name => { if (!props.type) form.vigorous = usuallyVigorous(name) })
 const tried = ref(false)
 const problem = computed(() => {
   const name = form.name.trim().toLowerCase()
@@ -22,7 +25,7 @@ const problem = computed(() => {
 function save() {
   tried.value = true
   if (problem.value) return
-  emit('saved', saveActivityType({ id: props.type?.id, name: form.name.trim(), colour: form.colour }))
+  emit('saved', saveActivityType({ id: props.type?.id, name: form.name.trim(), colour: form.colour, vigorous: form.vigorous }))
 }
 function remove() {
   if (!props.type || !confirm(`Delete ${props.type.name}? Your logged workouts stay.`)) return
@@ -43,6 +46,13 @@ function remove() {
         <legend>Colour</legend>
         <div class="colours">
           <label v-for="c in COLOURS" :key="c.value" :style="{ background: c.value }"><input v-model="form.colour" type="radio" name="colour" :value="c.value"><span class="visually-hidden">{{ c.name }}</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Intensity</legend>
+        <div class="chips">
+          <label class="chip"><input v-model="form.vigorous" type="radio" name="intensity" :value="false">Moderate</label>
+          <label class="chip"><input v-model="form.vigorous" type="radio" name="intensity" :value="true">High, counts double</label>
         </div>
       </fieldset>
       <button type="submit" class="button primary wide">Save type</button>

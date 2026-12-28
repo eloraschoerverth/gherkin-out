@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { activityKind, usuallyVigorous } from '../src/logic/activity'
+import { parseWorkout, workoutReader } from '../src/logic/health'
 import { jarFace, monthGoal } from '../src/logic/jar'
 import { addDays, addMonths, monthDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
 import { parseNumber } from '../src/logic/numbers'
@@ -115,4 +117,39 @@ it('fills the jar towards the month', () => {
   expect(monthGoal(150, 28)).toBe(600)
   expect(monthGoal(150, 31)).toBe(665)
   expect([0, 0.2, 0.5, 0.8, 1.3].map(jarFace)).toEqual(['sad', 'meh', 'content', 'happy', 'party'])
+})
+
+describe('Apple Health', () => {
+  const run = `<Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="30.4" durationUnit="min" sourceName="Watch" startDate="2026-12-20 23:30:00 +0100" endDate="2026-12-21 00:00:24 +0100">
+   <MetadataEntry key="HKIndoorWorkout" value="0"/>
+   <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="x" endDate="y" sum="250.6" unit="kcal"/>
+   <WorkoutStatistics type="HKQuantityTypeIdentifierHeartRate" startDate="x" endDate="y" average="151.7" minimum="90" maximum="180" unit="count/min"/>
+  </Workout>`
+
+  it('reads a workout', () => {
+    expect(parseWorkout(run)).toEqual({ healthId: String(Date.UTC(2026, 11, 20, 22, 30)), activity: 'Running', day: '2026-12-20', minutes: 30, calories: 251, heartRate: 152 })
+  })
+  it('names activities and converts units', () => {
+    const one = (type: string, extra = '', inside = '') => parseWorkout(`<Workout workoutActivityType="HKWorkoutActivityType${type}" duration="1800" durationUnit="s" ${extra} startDate="2026-12-20 08:00:00 +0100">${inside}</Workout>`)
+    expect(one('TraditionalStrengthTraining')?.activity).toBe('strength')
+    expect(one('HighIntensityIntervalTraining')?.activity).toBe('High intensity interval training')
+    expect(one('Cycling')?.activity).toBe('Cycling')
+    expect(one('Cycling', '', '<MetadataEntry key="HKIndoorWorkout" value="1"/>')?.activity).toBe('Spinning')
+    expect(one('Yoga', 'totalEnergyBurned="418.4" totalEnergyBurnedUnit="kJ"')).toMatchObject({ minutes: 30, calories: 100, heartRate: null })
+  })
+  it('finds workouts however the file is cut up', () => {
+    const file = `<HealthData><Record type="a"/>${run}<WorkoutEvent /><Workout workoutActivityType="HKWorkoutActivityTypeYoga" duration="20" durationUnit="min" startDate="2026-12-19 08:00:00 +0100"/></HealthData>`
+    for (const size of [1, 7, 100, 5000]) {
+      const reader = workoutReader()
+      for (let i = 0; i < file.length; i += size) reader.add(file.slice(i, i + size))
+      expect([...reader.found.values()].map(w => w.activity)).toEqual(['Running', 'Yoga'])
+    }
+  })
+})
+
+it('recognises activities by name', () => {
+  expect(['Morning run', 'Swimming', 'Indoor cycling', 'Hot yoga', 'Climbing', 'Crunches'].map(n => activityKind('x', n)))
+    .toEqual(['running', 'swimming', 'spinning', 'yoga', 'other', 'other'])
+  expect(usuallyVigorous('Spinning')).toBe(true)
+  expect(usuallyVigorous('Yoga')).toBe(false)
 })

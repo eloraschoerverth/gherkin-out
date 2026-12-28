@@ -4,8 +4,7 @@ import PickleJar from '../figure/PickleJar.vue'
 import PickleStamp from '../figure/PickleStamp.vue'
 import { formatDay, monthDays, WEEKDAYS, weekdayIndex } from '../logic/dates'
 import { JAR_LINES, jarFace, monthGoal } from '../logic/jar'
-import { minutesOn } from '../logic/training'
-import { data, today, workoutsOn } from '../store'
+import { activeMinutesOn, data, today, workoutsOn } from '../store'
 import type { Day } from '../types'
 import BottomSheet from './BottomSheet.vue'
 import SettingsSheet from './SettingsSheet.vue'
@@ -14,7 +13,7 @@ import WorkoutRow from './WorkoutRow.vue'
 const props = defineProps<{ /** Any day of the month. */ month: Day }>()
 
 const days = computed(() => monthDays(props.month))
-const minutes = computed(() => days.value.reduce((sum, day) => sum + minutesOn(data.workouts, day), 0))
+const minutes = computed(() => days.value.reduce((sum, day) => sum + activeMinutesOn(day), 0))
 const goal = computed(() => data.settings.minuteGoal && monthGoal(data.settings.minuteGoal, days.value.length))
 const fill = computed(() => (goal.value ? minutes.value / goal.value : 0))
 

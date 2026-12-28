@@ -11,8 +11,8 @@ import { MUSCLES } from '../data/labels'
 import { addDays, addMonths, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
-import { minutesOn, trend } from '../logic/training'
-import { allExercises, dailyProtein, data, history, latestWeight, logWeight, minutesByType, muscleStatus, progressView, proteinOn, today } from '../store'
+import { trend } from '../logic/training'
+import { activeMinutesOn, allExercises, dailyProtein, data, history, latestWeight, logWeight, minutesByType, muscleStatus, progressView, proteinOn, today } from '../store'
 
 const weeksBack = ref(0)
 const monthsBack = ref(0)
@@ -36,7 +36,7 @@ const weekName = computed(() => {
 const muscles = computed(() => muscleStatus(days.value))
 const reachedCount = computed(() => muscles.value.filter(m => m.reached).length)
 
-const minutes = computed(() => days.value.map(day => ({ day, value: minutesOn(data.workouts, day) })))
+const minutes = computed(() => days.value.map(day => ({ day, value: activeMinutesOn(day) })))
 const total = computed(() => minutes.value.reduce((sum, m) => sum + m.value, 0))
 const byType = computed(() => minutesByType(days.value))
 
@@ -92,7 +92,7 @@ function saveWeight() {
     <section class="card stack">
       <div class="between"><h2>Minutes</h2><p class="numeric"><strong>{{ total }}</strong> <span class="muted">{{ data.settings.minuteGoal ? `of ${data.settings.minuteGoal}` : 'min' }}</span></p></div>
       <BarChart :bars="minutes" unit="min" :today="today" />
-      <p v-if="byType.length" class="small muted numeric">{{ byType.map(t => `${t.name} ${t.minutes}`).join(' · ') }}</p>
+      <p v-if="byType.length" class="small muted numeric">{{ byType.map(t => `${t.name} ${t.minutes}${t.vigorous ? ' × 2' : ''}`).join(' · ') }}</p>
     </section>
 
     <section class="card stack">
