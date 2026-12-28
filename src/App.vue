@@ -8,7 +8,7 @@ import LibraryScreen from './screens/LibraryScreen.vue'
 import PlanScreen from './screens/PlanScreen.vue'
 import ProgressScreen from './screens/ProgressScreen.vue'
 import TodayScreen from './screens/TodayScreen.vue'
-import { celebrating, data, reaction, saveFailed } from './store'
+import { celebrating, data, progressView, reaction, saveFailed } from './store'
 
 const tabs = [
   { id: 'today', label: 'Today', screen: TodayScreen },
@@ -19,6 +19,11 @@ const tabs = [
 
 const current = shallowRef<(typeof tabs)[number]>(tabs[0])
 const workoutOpen = ref(data.active !== null)
+
+function openWeek() {
+  progressView.value = 'week'
+  current.value = tabs[3]
+}
 
 watch(() => data.active, (active, before) => {
   if (active && !before) workoutOpen.value = true
@@ -31,7 +36,7 @@ watch([current, workoutOpen], () => window.scrollTo(0, 0), { flush: 'post' })
   <p v-if="saveFailed" class="warning" role="alert">Your phone's storage is full, so new entries aren't being saved.</p>
   <WorkoutScreen v-if="data.active && workoutOpen" :active="data.active" @close="workoutOpen = false" />
   <template v-else>
-    <component :is="current.screen" @open-workout="workoutOpen = true" @open-progress="current = tabs[3]" />
+    <component :is="current.screen" @open-workout="workoutOpen = true" @open-progress="openWeek" />
     <nav aria-label="Main">
       <button v-for="tab in tabs" :key="tab.id" type="button" :aria-current="tab.id === current.id ? 'page' : undefined" @click="current = tab">
         <AppIcon :name="tab.id" /><span>{{ tab.label }}</span>

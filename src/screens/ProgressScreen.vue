@@ -3,17 +3,26 @@ import { computed, ref } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import BarChart from '../components/BarChart.vue'
 import ExerciseSheet from '../components/ExerciseSheet.vue'
+import MonthView from '../components/MonthView.vue'
 import NumberField from '../components/NumberField.vue'
 import SparkLine from '../components/SparkLine.vue'
 import WorkoutRow from '../components/WorkoutRow.vue'
 import { MUSCLES } from '../data/labels'
-import { addDays, formatDay, weekDays } from '../logic/dates'
+import { addDays, addMonths, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
 import { minutesOn, trend } from '../logic/training'
-import { allExercises, dailyProtein, data, history, latestWeight, logWeight, minutesByType, muscleStatus, proteinOn, today } from '../store'
+import { allExercises, dailyProtein, data, history, latestWeight, logWeight, minutesByType, muscleStatus, progressView, proteinOn, today } from '../store'
 
 const weeksBack = ref(0)
+const monthsBack = ref(0)
+const monthly = computed(() => progressView.value === 'month')
+const back = computed({
+  get: () => (monthly.value ? monthsBack.value : weeksBack.value),
+  set: value => { (monthly.value ? monthsBack : weeksBack).value = value },
+})
+const month = computed(() => addMonths(today.value, -monthsBack.value))
+const monthName = computed(() => formatDay(month.value, month.value.slice(0, 4) === today.value.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' }))
 const viewing = ref<string | null>(null)
 const showAll = ref(false)
 
@@ -52,12 +61,19 @@ function saveWeight() {
 <template>
   <main class="screen">
     <header class="between">
-      <h1>{{ weekName }}</h1>
+      <h1>{{ monthly ? monthName : weekName }}</h1>
       <div class="row arrows">
-        <button type="button" class="icon-button" aria-label="Previous week" @click="weeksBack++"><AppIcon name="left" /></button>
-        <button type="button" class="icon-button" aria-label="Next week" :disabled="weeksBack === 0" @click="weeksBack--"><AppIcon name="right" /></button>
+        <button type="button" class="icon-button" :aria-label="`Previous ${progressView}`" @click="back++"><AppIcon name="left" /></button>
+        <button type="button" class="icon-button" :aria-label="`Next ${progressView}`" :disabled="back === 0" @click="back--"><AppIcon name="right" /></button>
       </div>
     </header>
+    <div class="switch">
+      <button type="button" :aria-pressed="monthly" @click="progressView = 'month'">Month</button>
+      <button type="button" :aria-pressed="!monthly" @click="progressView = 'week'">Week</button>
+    </div>
+
+    <MonthView v-if="monthly" :key="month" :month="month" />
+    <template v-else>
 
     <section class="card stack">
       <div>
@@ -83,6 +99,8 @@ function saveWeight() {
       <div class="between"><h2>Protein</h2><p v-if="dailyProtein" class="numeric"><strong>{{ proteinHits }}</strong> <span class="muted">of 7 days on goal</span></p></div>
       <BarChart :bars="protein" unit="g" :today="today" :goal="dailyProtein" />
     </section>
+
+    </template>
 
     <section class="stack">
       <h2>Strength</h2>
@@ -124,6 +142,9 @@ function saveWeight() {
 
 <style scoped>
 .arrows { gap: 0; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--sunken); }
+.switch button { min-block-size: 44px; border-radius: 999px; font-weight: 600; color: var(--muted); }
+.switch [aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .icon-button:disabled { opacity: 0.3; }
 .muscles { display: grid; gap: 10px; }
 .muscles li { display: grid; grid-template-columns: 92px 1fr 50px; gap: 10px; align-items: center; font-size: 0.9375rem; }

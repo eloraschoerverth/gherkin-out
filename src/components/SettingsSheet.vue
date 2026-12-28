@@ -27,7 +27,7 @@ function done() {
 }
 
 async function backUp() {
-  const file = new File([exportData()], `workouts-${today.value}.json`, { type: 'application/json' })
+  const file = new File([exportData()], `dill-drill-${today.value}.json`, { type: 'application/json' })
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] })

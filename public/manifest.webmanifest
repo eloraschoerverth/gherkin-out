@@ -1,6 +1,6 @@
 {
-  "name": "Workouts",
-  "short_name": "Workouts",
+  "name": "Dill Drill",
+  "short_name": "Dill Drill",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

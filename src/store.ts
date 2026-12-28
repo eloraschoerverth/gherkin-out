@@ -272,6 +272,8 @@ export const mood = computed<Mood>(() => reaction.value?.mood ?? dayMood({
   proteinGoal: dailyProtein.value,
 }))
 
+export const progressView = ref<'month' | 'week'>('month')
+
 /* Backup */
 
 export const exportData = () => JSON.stringify(data, null, 2)

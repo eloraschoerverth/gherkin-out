@@ -1,11 +1,11 @@
-# Workout Tracker
+# Dill Drill
 
 A small web app for iPhone to track weight training, other workouts and protein. The focus is building muscle, not losing weight.
 
 - **Today:** week overview, start a workout, log an activity, add protein
 - **Plan:** routines and a repeating week
 - **Exercises:** 51 animated how-tos, your own exercises
-- **Progress:** weekly sets per muscle, minutes, strength trend
+- **Progress:** monthly pickle jar and calendar, weekly sets per muscle, minutes, strength trend
 
 All entries stay in the browser on the phone. There is no account or server, so save a backup now and then (Today → settings → Backup).
 

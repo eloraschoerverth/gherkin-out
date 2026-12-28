@@ -28,3 +28,14 @@ export const formatDay = (day: Day, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', options).format(toDate(day))
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+export const addMonths = (day: Day, count: number): Day => {
+  const date = toDate(day)
+  return toDay(new Date(date.getFullYear(), date.getMonth() + count, 1, 12))
+}
+
+export const monthDays = (day: Day): Day[] => {
+  const date = toDate(day)
+  const length = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  return Array.from({ length }, (_, i) => `${day.slice(0, 8)}${pad(i + 1)}`)
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
+import { jarFace, monthGoal } from '../src/logic/jar'
+import { addDays, addMonths, monthDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
 import { parseNumber } from '../src/logic/numbers'
 import { dayMood } from '../src/logic/mood'
 import { EXERCISES, FAVOURITES } from '../src/data/exercises'
@@ -104,4 +105,14 @@ it('gives the pickle a mood that fits the day', () => {
   expect(dayMood({ ...day, doneToday: 1, minutes: 30 })).toBe('proud')
   expect(dayMood({ ...day, protein: 100, proteinGoal: 100 })).toBe('cool')
   expect(dayMood({ ...day, training: true, minutes: 90, minuteGoal: 60 })).toBe('focused')
+})
+
+it('fills the jar towards the month', () => {
+  expect(monthDays('2028-02-10')).toHaveLength(29)
+  expect(monthDays('2026-12-28').at(-1)).toBe('2026-12-31')
+  expect(addMonths('2027-01-31', -1)).toBe('2026-12-01')
+  expect(addMonths('2027-03-31', -1)).toBe('2027-02-01')
+  expect(monthGoal(150, 28)).toBe(600)
+  expect(monthGoal(150, 31)).toBe(665)
+  expect([0, 0.2, 0.5, 0.8, 1.3].map(jarFace)).toEqual(['sad', 'meh', 'content', 'happy', 'party'])
 })
