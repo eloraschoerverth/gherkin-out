@@ -60,6 +60,6 @@ export const FINISHES: Record<ActivityKind, { figure: Figure; line: string }> = 
   running: { figure: running, line: 'Phew… so worth it!' },
   swimming: { figure: swimming, line: 'Went swimmingly!' },
   yoga: { figure: yoga, line: 'Ahh… so relaxed' },
-  weights: { figure: weights, line: 'Strong pickle!' },
+  weights: { figure: weights, line: 'Strong like Gherki!' },
   other: { figure: dance, line: 'Good one!' },
 }

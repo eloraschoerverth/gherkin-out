@@ -1,6 +1,6 @@
-# Dill Drill
+# Gherkin Out
 
-A small web app for iPhone to track weight training, other workouts and protein. The focus is building muscle, not losing weight.
+A small web app for iPhone to track weight training, other workouts and protein. The focus is building muscle, not losing weight. The mascot is a pickle named Gherki.
 
 - **Today:** week overview, start a workout, log an activity, add protein
 - **Plan:** routines and a repeating week

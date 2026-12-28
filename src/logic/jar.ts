@@ -16,5 +16,5 @@ export const JAR_LINES: Record<JarFace, string> = {
   meh: 'Ah, a little better',
   content: 'Now we’re talking',
   happy: 'Feeling plump!',
-  party: 'Best pickle month ever!',
+  party: 'Gherki’s best month ever!',
 }

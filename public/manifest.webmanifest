@@ -1,6 +1,6 @@
 {
-  "name": "Dill Drill",
-  "short_name": "Dill Drill",
+  "name": "Gherkin Out",
+  "short_name": "Gherkin Out",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

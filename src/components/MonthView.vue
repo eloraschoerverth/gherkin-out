@@ -29,7 +29,7 @@ const longDate = (day: Day) => formatDay(day, { weekday: 'long', day: 'numeric',
   <section class="card jar-card">
     <PickleJar class="jar" :fill="fill" />
     <div class="facts">
-      <h2>{{ goal ? JAR_LINES[jarFace(fill)] : 'My jar needs a goal' }}</h2>
+      <h2>{{ goal ? JAR_LINES[jarFace(fill)] : 'Gherki’s jar needs a goal' }}</h2>
       <p class="numeric"><strong>{{ minutes }}</strong> <span class="muted">{{ goal ? `of ${goal} min` : 'min' }}</span></p>
       <p v-if="goal" class="muted small">Your weekly goal, for the whole month</p>
       <button v-else type="button" class="button primary" @click="settingsOpen = true">Set a goal</button>

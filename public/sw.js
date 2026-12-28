@@ -22,7 +22,7 @@ async function removeOldCaches() {
   await Promise.all(names.filter(name => name !== CACHE).map(name => caches.delete(name)))
 }
 
-/** Pages: network first so updates arrive. Files have hashed names: cache first. */
+/** Pages: network first so updates arrive; the saved copy also covers a moved or missing page. Files have hashed names: cache first. */
 self.addEventListener('fetch', event => {
   const { request } = event
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return
@@ -33,7 +33,8 @@ async function freshPage(request) {
   const cache = await caches.open(CACHE)
   try {
     const response = await fetch(request)
-    if (response.ok) await cache.put('./', response.clone())
+    if (!response.ok) return (await cache.match('./')) ?? response
+    await cache.put('./', response.clone())
     return response
   } catch {
     return (await cache.match('./')) ?? Response.error()

@@ -19,3 +19,4 @@ dist/
 # Backups hold personal data
 workouts-*.json
 dill-drill-*.json
+gherkin-out-*.json

@@ -44,7 +44,7 @@ const hero = computed(() => {
   if (plan) return { title: `${describeType(plan).name} today`, note: 'Or lift something' }
   const minutes = doneToday.value.reduce((sum, w) => sum + w.minutes, 0)
   if (doneToday.value.length) return { title: 'Nice work today', note: `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} done` }
-  return weekStatus.value.minutes ? { title: 'Ready when you are', note: '' } : { title: 'Wake me up with a workout', note: '' }
+  return weekStatus.value.minutes ? { title: 'Ready when you are', note: '' } : { title: 'Wake Gherki with a workout', note: '' }
 })
 
 function start(routine?: Routine) {
