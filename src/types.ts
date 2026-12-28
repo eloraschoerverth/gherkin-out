@@ -3,8 +3,14 @@ export type Muscle =
   | 'back' | 'chest' | 'shoulders'
   | 'biceps' | 'triceps' | 'core'
 
-export type ActivityType = 'running' | 'swimming' | 'spinning' | 'pilates' | 'other'
-export type WorkoutType = ActivityType | 'strength'
+/** Workouts other than weights; the user can add, change and remove them. */
+export interface ActivityType {
+  id: string
+  name: string
+  colour: string
+}
+/** 'strength' or the id of an activity type. */
+export type WorkoutType = string
 
 export type Sex = 'female' | 'male'
 export type Goal = 'build' | 'strength' | 'maintain'
@@ -81,7 +87,7 @@ export interface Routine {
 
 export type Planned =
   | { kind: 'routine'; routineId: string }
-  | { kind: 'activity'; type: ActivityType }
+  | { kind: 'activity'; type: WorkoutType }
 
 export interface Reel {
   id: string
@@ -127,6 +133,7 @@ export interface AppData {
   settings: Settings
   workouts: Workout[]
   active: ActiveWorkout | null
+  activityTypes: ActivityType[]
   customExercises: Exercise[]
   favourites: string[]
   routines: Routine[]

@@ -1,4 +1,4 @@
-import type { ActivityType, Goal, Muscle, WorkoutType } from '../types'
+import type { ActivityType, Goal, Muscle } from '../types'
 
 export const MUSCLES: Record<Muscle, string> = {
   quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves',
@@ -7,12 +7,20 @@ export const MUSCLES: Record<Muscle, string> = {
 }
 export const MUSCLE_KEYS = Object.keys(MUSCLES) as Muscle[]
 
-export const ACTIVITIES: Record<ActivityType, string> = {
-  running: 'Running', swimming: 'Swimming', spinning: 'Spinning', pilates: 'Pilates', other: 'Other',
-}
-export const ACTIVITY_KEYS = Object.keys(ACTIVITIES) as ActivityType[]
+export const COLOURS = [
+  { name: 'Amber', value: '#eba636' }, { name: 'Blue', value: '#4a9fdc' }, { name: 'Red', value: '#b03a24' },
+  { name: 'Purple', value: '#54409a' }, { name: 'Teal', value: '#2b9c8f' }, { name: 'Coral', value: '#ee8a6a' },
+  { name: 'Navy', value: '#274b78' }, { name: 'Grey', value: '#7d8478' },
+] as const
+export const STRENGTH = { name: 'Weights', colour: '#5c9632' }
 
-export const WORKOUTS: Record<WorkoutType, string> = { strength: 'Weights', ...ACTIVITIES }
+/** To start with; from then on the list belongs to the user. */
+export const STARTER_ACTIVITIES: ActivityType[] = [
+  { id: 'running', name: 'Running', colour: '#eba636' },
+  { id: 'swimming', name: 'Swimming', colour: '#4a9fdc' },
+  { id: 'spinning', name: 'Spinning', colour: '#b03a24' },
+  { id: 'pilates', name: 'Pilates', colour: '#54409a' },
+]
 
 export const GOALS: Record<Goal, string> = {
   build: 'Build muscle', strength: 'Get stronger', maintain: 'Stay fit',

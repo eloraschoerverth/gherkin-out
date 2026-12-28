@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActivityTypeSheet from '../components/ActivityTypeSheet.vue'
 import AppIcon from '../components/AppIcon.vue'
 import BottomSheet from '../components/BottomSheet.vue'
 import ExerciseThumb from '../components/ExerciseThumb.vue'
 import RoutineSheet from '../components/RoutineSheet.vue'
-import { ACTIVITIES, ACTIVITY_KEYS } from '../data/labels'
 import { WEEKDAYS, weekdayIndex } from '../logic/dates'
-import { data, today } from '../store'
+import { data, describeType, today } from '../store'
 import type { Planned, Routine } from '../types'
 
 const planning = ref<number | null>(null)
+const addingType = ref(false)
 const routineOpen = ref<Routine | true | null>(null)
 
 const todayIndex = computed(() => weekdayIndex(today.value))
 const same = (a: Planned, b: Planned) => JSON.stringify(a) === JSON.stringify(b)
 const label = (p: Planned) =>
-  p.kind === 'activity' ? ACTIVITIES[p.type] : (data.routines.find(r => r.id === p.routineId)?.name ?? '')
+  p.kind === 'activity' ? describeType(p.type).name : (data.routines.find(r => r.id === p.routineId)?.name ?? '')
 const isPlanned = (index: number, p: Planned) => (data.week[index] ?? []).some(other => same(other, p))
 
 function toggle(index: number, p: Planned) {
@@ -24,7 +25,7 @@ function toggle(index: number, p: Planned) {
 }
 const options = computed((): Planned[] => [
   ...data.routines.map((r): Planned => ({ kind: 'routine', routineId: r.id })),
-  ...ACTIVITY_KEYS.map((type): Planned => ({ kind: 'activity', type })),
+  ...data.activityTypes.map(({ id }): Planned => ({ kind: 'activity', type: id })),
 ])
 </script>
 
@@ -61,9 +62,11 @@ const options = computed((): Planned[] => [
     <BottomSheet v-if="planning !== null" :title="WEEKDAYS[planning]!" dismissable @close="planning = null">
       <div class="chips">
         <button v-for="p in options" :key="JSON.stringify(p)" type="button" class="chip" :aria-pressed="isPlanned(planning, p)" @click="toggle(planning, p)">{{ label(p) }}</button>
+        <button type="button" class="chip new" @click="addingType = true"><AppIcon name="plus" />New type</button>
       </div>
       <p class="muted small">Repeats every week. Choose nothing for a rest day.</p>
     </BottomSheet>
+    <ActivityTypeSheet v-if="addingType" @close="addingType = false" @saved="addingType = false" />
     <RoutineSheet v-if="routineOpen" :routine="routineOpen === true ? undefined : routineOpen" @close="routineOpen = null" />
   </main>
 </template>

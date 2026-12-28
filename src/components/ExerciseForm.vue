@@ -3,7 +3,7 @@ import { reactive, ref } from 'vue'
 import { EXERCISES } from '../data/exercises'
 import { MUSCLE_KEYS, MUSCLES } from '../data/labels'
 import { newId } from '../logic/id'
-import { data } from '../store'
+import { data, react } from '../store'
 import type { Exercise, Muscle } from '../types'
 import BottomSheet from './BottomSheet.vue'
 
@@ -41,6 +41,7 @@ function save() {
   if (index === -1) {
     data.customExercises.push(exercise)
     data.favourites.push(exercise.id)
+    react('wink', 'Ooh, a new one!')
   }
   else data.customExercises[index] = exercise
   emit('saved', exercise.id)

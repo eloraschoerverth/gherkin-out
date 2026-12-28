@@ -95,6 +95,8 @@ h3 { font-size: 1rem; font-weight: 600; }
 }
 .chip[aria-pressed='true'], .chip:has(input:checked) { background: var(--ink); color: #fff; }
 .chip:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chip.new { background: none; box-shadow: inset 0 0 0 1.5px var(--line); padding-inline-start: 10px; }
+.chip.new svg { inline-size: 20px; block-size: 20px; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
 fieldset { border: 0; padding: 0; min-inline-size: 0; }
 legend { padding: 0; margin-block-end: 6px; }

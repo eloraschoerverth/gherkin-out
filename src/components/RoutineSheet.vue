@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { newId } from '../logic/id'
-import { data, exerciseName, removeRoutine } from '../store'
+import { data, exerciseName, react, removeRoutine } from '../store'
 import type { Routine, RoutineItem } from '../types'
 import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
@@ -27,7 +27,10 @@ function moveUp(index: number) {
 function save() {
   const routine: Routine = { id: props.routine?.id ?? newId(), name: form.name.trim() || 'Routine', items: form.items }
   const index = data.routines.findIndex(r => r.id === routine.id)
-  if (index === -1) data.routines.push(routine)
+  if (index === -1) {
+    data.routines.push(routine)
+    react('wink', 'Good plan!')
+  }
   else data.routines[index] = routine
   emit('close')
 }

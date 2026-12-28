@@ -26,6 +26,7 @@ function add() {
   grams.value = null
   label.value = ''
   remember.value = false
+  open.value = false
 }
 const removeEntry = (id: string) => { data.protein = data.protein.filter(p => p.id !== id) }
 const removeFood = (id: string) => { data.foods = data.foods.filter(f => f.id !== id) }

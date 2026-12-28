@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import ActivitySheet from '../components/ActivitySheet.vue'
 import AppIcon from '../components/AppIcon.vue'
 import BottomSheet from '../components/BottomSheet.vue'
@@ -10,19 +10,17 @@ import ProteinCard from '../components/ProteinCard.vue'
 import SettingsSheet from '../components/SettingsSheet.vue'
 import WeekStrip from '../components/WeekStrip.vue'
 import WorkoutRow from '../components/WorkoutRow.vue'
-import { ACTIVITIES } from '../data/labels'
-import { figures, findFigure } from '../figure/figures'
-import PickleFigure from '../figure/PickleFigure.vue'
+import PickleHead from '../figure/PickleHead.vue'
 import { weekdayIndex } from '../logic/dates'
 import { weekHeadline } from '../logic/week'
-import { data, findExercise, startWorkout, today, weekStatus, workoutsOn } from '../store'
-import type { ActivityType, Routine } from '../types'
+import { data, describeType, heroVisible, mood, reaction, startWorkout, today, weekStatus, workoutsOn } from '../store'
+import type { Routine, WorkoutType } from '../types'
 
 const emit = defineEmits<{ openWorkout: []; openProgress: [] }>()
 
 const settingsOpen = ref(false)
 const choosing = ref(false)
-const logging = ref<ActivityType | true | null>(null)
+const logging = ref<WorkoutType | true | null>(null)
 
 const doneToday = computed(() => workoutsOn(today.value))
 const planned = computed(() => data.week[weekdayIndex(today.value)] ?? [])
@@ -34,14 +32,20 @@ const openActivities = computed(() => planned.value
   .filter(type => !doneToday.value.some(w => w.type === type)))
 const nextRoutine = computed(() => openRoutines.value[0])
 
-const heroFigure = computed(() => {
-  const first = data.active?.exercises[0]?.exerciseId ?? nextRoutine.value?.items[0]?.exerciseId
-  return findFigure(first && findExercise(first)?.figure) ?? figures.lateralRaise
-})
-const heroNote = computed(() => {
-  if (data.active) return 'In progress'
-  if (nextRoutine.value) return `${nextRoutine.value.items.length} exercises planned today`
-  return 'Pick a routine or start empty'
+const banner = ref<HTMLElement | null>(null)
+const observer = new IntersectionObserver(([entry]) => { heroVisible.value = entry?.isIntersecting ?? false }, { threshold: 0.5 })
+onMounted(() => { if (banner.value) observer.observe(banner.value) })
+onUnmounted(() => { observer.disconnect(); heroVisible.value = false })
+
+const hero = computed(() => {
+  if (reaction.value) return { title: reaction.value.text, note: '' }
+  if (data.active) return { title: 'Keep going!', note: `${data.active.title} in progress` }
+  if (nextRoutine.value) return { title: `${nextRoutine.value.name} today`, note: `${nextRoutine.value.items.length} ${nextRoutine.value.items.length === 1 ? 'exercise' : 'exercises'}` }
+  const plan = openActivities.value[0]
+  if (plan) return { title: `${describeType(plan).name} today`, note: 'Or lift something' }
+  const minutes = doneToday.value.reduce((sum, w) => sum + w.minutes, 0)
+  if (doneToday.value.length) return { title: 'Nice work today', note: `${minutes} minutes done` }
+  return weekStatus.value.minutes ? { title: 'Ready when you are', note: '' } : { title: 'Wake me up with a workout', note: '' }
 })
 
 function start(routine?: Routine) {
@@ -59,20 +63,20 @@ function start(routine?: Routine) {
     </header>
     <WeekStrip />
 
-    <section class="hero">
+    <section ref="banner" class="hero">
       <div class="intro">
-        <h2>{{ data.active?.title ?? nextRoutine?.name ?? 'Weights' }}</h2>
-        <p>{{ heroNote }}</p>
+        <h2>{{ hero.title }}</h2>
+        <p v-if="hero.note">{{ hero.note }}</p>
       </div>
-      <PickleFigure class="mascot" :figure="heroFigure" />
+      <PickleHead class="mascot" :mood="mood" />
       <div class="actions">
         <button v-if="data.active" type="button" class="button primary wide" @click="emit('openWorkout')">Continue</button>
         <button v-else-if="nextRoutine" type="button" class="button primary wide" @click="start(nextRoutine)">Start</button>
-        <button v-else type="button" class="button primary wide" @click="choosing = true">Start</button>
+        <button v-else type="button" class="button primary wide" @click="choosing = true">Start workout</button>
       </div>
     </section>
     <div v-if="!data.active" class="more">
-      <button v-for="type in openActivities" :key="type" type="button" class="button" @click="logging = type">Log {{ ACTIVITIES[type].toLowerCase() }}</button>
+      <button v-for="type in openActivities" :key="type" type="button" class="button" @click="logging = type">Log {{ describeType(type).name.toLowerCase() }}</button>
       <button v-if="nextRoutine" type="button" class="button" @click="choosing = true">Other weights</button>
       <button type="button" class="button" @click="logging = true"><AppIcon name="plus" />Log activity</button>
     </div>
@@ -104,14 +108,13 @@ function start(routine?: Routine) {
 
 <style scoped>
 h1 { max-inline-size: 9em; }
-.hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) 168px; align-items: center; gap: 0 4px;
-  padding: 20px; border-radius: 28px; background: var(--lime);
-}
-.hero h2 { font-size: 1.75rem; line-height: 1.05; letter-spacing: -0.04em; }
-.hero p { margin-block-start: 8px; font-size: 0.9375rem; }
-.mascot { margin: -8px -14px 6px 0; }
-.actions { grid-column: 1 / -1; }
+.hero { position: relative; display: grid; align-content: space-between; gap: 16px; min-block-size: 316px; padding: 24px 20px 20px; border-radius: 28px; background: var(--lime); overflow: hidden; }
+.intro { max-inline-size: 45%; }
+.hero h2 { font-size: 1.875rem; line-height: 1.04; letter-spacing: -0.045em; }
+.hero p { margin-block-start: 10px; font-size: 0.9375rem; }
+/* Peeks out from behind the button. */
+.mascot { position: absolute; inset: 22px 4px auto auto; inline-size: 204px; }
+.actions { position: relative; }
 .more { display: flex; flex-wrap: wrap; gap: 8px; }
 .more .button { flex: 1 1 40%; background: var(--surface); }
 </style>

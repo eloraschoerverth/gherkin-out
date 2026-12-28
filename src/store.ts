@@ -1,11 +1,13 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { EXERCISES, FAVOURITES } from './data/exercises'
-import { MUSCLE_KEYS } from './data/labels'
+import { MUSCLE_KEYS, STARTER_ACTIVITIES, STRENGTH } from './data/labels'
 import { toDay, weekDays } from './logic/dates'
 import { newId } from './logic/id'
+import { formatNumber } from './logic/numbers'
+import { dayMood, type Mood } from './logic/mood'
 import { suggestProtein } from './logic/protein'
 import { minutesOn, performances, PRIORITY_FACTOR, weeklySets } from './logic/training'
-import type { ActiveWorkout, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
+import type { ActiveWorkout, ActivityType, AppData, Day, Exercise, ExerciseLog, Routine, SetLog, Workout } from './types'
 
 const STORAGE_KEY = 'workout-tracker'
 
@@ -14,6 +16,7 @@ const emptyData = (): AppData => ({
   settings: { sex: null, heightCm: null, goal: null, priorityMuscles: [], minuteGoal: null, proteinGoal: null, setGoal: null },
   workouts: [],
   active: null,
+  activityTypes: STARTER_ACTIVITIES.map(type => ({ ...type })),
   customExercises: [],
   favourites: [...FAVOURITES],
   routines: [
@@ -42,6 +45,7 @@ export function parseData(text: string): AppData | null {
     const value: unknown = JSON.parse(text)
     if (!isObject(value) || value.version !== 1 || !isObject(value.settings)) return null
     if (LISTS.some(key => !Array.isArray(value[key]))) return null
+    if (value.activityTypes !== undefined && !Array.isArray(value.activityTypes)) return null
     const base = emptyData()
     return adoptLibrary({ ...base, ...value, settings: { ...base.settings, ...value.settings } } as AppData)
   } catch {
@@ -183,6 +187,36 @@ export function removeWorkout(id: string) {
   data.workouts = data.workouts.filter(w => w.id !== id)
 }
 
+/* Workout types */
+
+export function describeType(id: string) {
+  if (id === 'strength') return STRENGTH
+  const known = data.activityTypes.find(t => t.id === id)
+  // Deleted types keep the name they were logged under.
+  return known ?? { name: data.workouts.find(w => w.type === id)?.title ?? 'Other', colour: '#7d8478' }
+}
+
+export function minutesByType(days: Day[]) {
+  const sums = new Map<string, number>()
+  for (const w of data.workouts) if (days.includes(w.day)) sums.set(w.type, (sums.get(w.type) ?? 0) + w.minutes)
+  return [...sums].map(([type, minutes]) => ({ type, minutes, ...describeType(type) })).sort((a, b) => b.minutes - a.minutes)
+}
+
+export function saveActivityType({ id = newId(), name, colour }: Omit<ActivityType, 'id'> & { id?: string }) {
+  const known = data.activityTypes.find(t => t.id === id)
+  if (known) {
+    Object.assign(known, { name, colour })
+    for (const workout of data.workouts) if (workout.type === id) workout.title = name
+  }
+  else data.activityTypes.push({ id, name, colour })
+  return id
+}
+
+export function removeActivityType(id: string) {
+  data.activityTypes = data.activityTypes.filter(t => t.id !== id)
+  data.week = data.week.map(day => day.filter(p => p.kind !== 'activity' || p.type !== id))
+}
+
 /* Plan */
 
 export function removeRoutine(id: string) {
@@ -208,12 +242,35 @@ export const proteinOn = (day: Day) =>
   data.protein.filter(p => p.day === day).reduce((sum, p) => sum + p.grams, 0)
 
 export function addProtein(grams: number, label: string) {
+  const before = proteinOn(today.value)
   data.protein.push({ id: newId(), day: today.value, grams, label })
+  const goal = dailyProtein.value
+  if (goal && before < goal && before + grams >= goal) react('cool', 'Protein goal reached!')
+  else react('munch', `Yum, +${formatNumber(grams)} g`)
 }
 
 export function logWeight(kg: number) {
   data.weighIns = [...data.weighIns.filter(w => w.day !== today.value), { day: today.value, kg }]
+  react('wink', 'Noted!')
 }
+
+/* The pickle */
+
+/** What it does right after something was added. */
+export const reaction = ref<{ id: string; mood: Mood; text: string } | null>(null)
+/** While the big pickle is on screen it does the talking; otherwise a small one pops up. */
+export const heroVisible = ref(false)
+export function react(mood: Mood, text: string) {
+  reaction.value = { id: newId(), mood, text }
+}
+
+export const mood = computed<Mood>(() => reaction.value?.mood ?? dayMood({
+  training: data.active !== null,
+  doneToday: workoutsOn(today.value).length,
+  ...weekStatus.value,
+  protein: proteinOn(today.value),
+  proteinGoal: dailyProtein.value,
+}))
 
 /* Backup */
 

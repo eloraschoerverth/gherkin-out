@@ -6,13 +6,12 @@ import ExerciseSheet from '../components/ExerciseSheet.vue'
 import NumberField from '../components/NumberField.vue'
 import SparkLine from '../components/SparkLine.vue'
 import WorkoutRow from '../components/WorkoutRow.vue'
-import { MUSCLES, WORKOUTS } from '../data/labels'
+import { MUSCLES } from '../data/labels'
 import { addDays, formatDay, weekDays } from '../logic/dates'
 import { formatSet } from '../logic/format'
 import { formatNumber } from '../logic/numbers'
 import { minutesOn, trend } from '../logic/training'
-import { allExercises, dailyProtein, data, history, latestWeight, logWeight, muscleStatus, proteinOn, today } from '../store'
-import type { WorkoutType } from '../types'
+import { allExercises, dailyProtein, data, history, latestWeight, logWeight, minutesByType, muscleStatus, proteinOn, today } from '../store'
 
 const weeksBack = ref(0)
 const viewing = ref<string | null>(null)
@@ -30,11 +29,7 @@ const reachedCount = computed(() => muscles.value.filter(m => m.reached).length)
 
 const minutes = computed(() => days.value.map(day => ({ day, value: minutesOn(data.workouts, day) })))
 const total = computed(() => minutes.value.reduce((sum, m) => sum + m.value, 0))
-const byType = computed(() => {
-  const sums = new Map<WorkoutType, number>()
-  for (const w of data.workouts) if (days.value.includes(w.day)) sums.set(w.type, (sums.get(w.type) ?? 0) + w.minutes)
-  return [...sums].sort((a, b) => b[1] - a[1])
-})
+const byType = computed(() => minutesByType(days.value))
 
 const strength = computed(() => allExercises.value
   .map(exercise => ({ exercise, past: history(exercise.id) }))
@@ -81,7 +76,7 @@ function saveWeight() {
     <section class="card stack">
       <div class="between"><h2>Minutes</h2><p class="numeric"><strong>{{ total }}</strong> <span class="muted">{{ data.settings.minuteGoal ? `of ${data.settings.minuteGoal}` : 'min' }}</span></p></div>
       <BarChart :bars="minutes" unit="min" :today="today" />
-      <p v-if="byType.length" class="small muted numeric">{{ byType.map(([type, sum]) => `${WORKOUTS[type]} ${sum}`).join(' · ') }}</p>
+      <p v-if="byType.length" class="small muted numeric">{{ byType.map(t => `${t.name} ${t.minutes}`).join(' · ') }}</p>
     </section>
 
     <section class="card stack">

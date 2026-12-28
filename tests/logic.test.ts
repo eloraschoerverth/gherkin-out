@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, startOfWeek, weekDays, weekdayIndex } from '../src/logic/dates'
 import { parseNumber } from '../src/logic/numbers'
+import { dayMood } from '../src/logic/mood'
 import { EXERCISES, FAVOURITES } from '../src/data/exercises'
 import { suggestProtein } from '../src/logic/protein'
 import { cleanReelUrl } from '../src/logic/reels'
@@ -94,4 +95,13 @@ it('has checked every favourite against two sites', () => {
     const sites = new Set(EXERCISES.find(e => e.id === id)?.sources?.map(s => new URL(s.url).hostname))
     expect(sites.size, id).toBeGreaterThanOrEqual(2)
   }
+})
+
+it('gives the pickle a mood that fits the day', () => {
+  const day = { training: false, doneToday: 0, minutes: 0, minuteGoal: null, protein: 0, proteinGoal: null }
+  expect(dayMood(day)).toBe('sleepy')
+  expect(dayMood({ ...day, protein: 20 })).toBe('awake')
+  expect(dayMood({ ...day, doneToday: 1, minutes: 30 })).toBe('proud')
+  expect(dayMood({ ...day, protein: 100, proteinGoal: 100 })).toBe('cool')
+  expect(dayMood({ ...day, training: true, minutes: 90, minuteGoal: 60 })).toBe('focused')
 })

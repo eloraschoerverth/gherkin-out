@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { WORKOUTS } from '../data/labels'
 import { dance, run } from '../figure/dance'
 import PickleFigure from '../figure/PickleFigure.vue'
-import { data, thisWeek, weekStatus } from '../store'
-import type { WorkoutType } from '../types'
+import { minutesByType, thisWeek, weekStatus } from '../store'
 
 const emit = defineEmits<{ setup: [] }>()
 
@@ -13,11 +11,7 @@ const PARTY_MS = 4000
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Longest first; each type is one piece of the bar. */
-const parts = computed(() => {
-  const sums = new Map<WorkoutType, number>()
-  for (const w of data.workouts) if (thisWeek.value.includes(w.day)) sums.set(w.type, (sums.get(w.type) ?? 0) + w.minutes)
-  return [...sums].map(([type, minutes]) => ({ type, minutes })).sort((a, b) => b.minutes - a.minutes)
-})
+const parts = computed(() => minutesByType(thisWeek.value))
 const goal = computed(() => weekStatus.value.minuteGoal)
 const reached = computed(() => goal.value !== null && weekStatus.value.minutes >= goal.value)
 /** Without a goal the bar only shows the mix, so it is full. */
@@ -59,10 +53,10 @@ onUnmounted(() => { observer.disconnect(); clearTimeout(timer) })
     <div class="track" aria-hidden="true">
       <PickleFigure class="runner" :figure="mood === 'running' ? run : dance" :playing="mood !== 'still'" :still="1" />
       <svg v-if="goal" class="flag" viewBox="0 0 24 44"><path class="pole" d="M4 2V44" /><path class="cloth" :class="{ reached }" d="M4 3H22L17 10L22 17H4Z" /></svg>
-      <div class="bar"><div class="done"><span v-for="p in parts" :key="p.type" :class="p.type" :style="{ flexGrow: p.minutes }" /></div></div>
+      <div class="bar"><div class="done"><span v-for="p in parts" :key="p.type" :style="{ flexGrow: p.minutes, background: p.colour }" /></div></div>
     </div>
     <ul v-if="parts.length" class="legend small numeric">
-      <li v-for="p in parts" :key="p.type"><span class="dot" :class="p.type" />{{ WORKOUTS[p.type] }} <strong>{{ p.minutes }}</strong></li>
+      <li v-for="p in parts" :key="p.type"><span class="dot" :style="{ background: p.colour }" />{{ p.name }} <strong>{{ p.minutes }}</strong></li>
     </ul>
   </section>
 </template>
@@ -86,11 +80,5 @@ onUnmounted(() => { observer.disconnect(); clearTimeout(timer) })
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-block-start: 14px; }
 .legend li { display: flex; align-items: center; gap: 6px; }
 .dot { inline-size: 10px; block-size: 10px; border-radius: 50%; }
-.strength { background: #5c9632; }
-.running { background: #eba636; }
-.swimming { background: #4a9fdc; }
-.spinning { background: #b03a24; }
-.pilates { background: #54409a; }
-.other { background: #7d8478; }
 @media (prefers-reduced-motion: reduce) { .runner, .done { transition: none; } }
 </style>

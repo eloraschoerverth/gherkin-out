@@ -1,31 +1,49 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { ACTIVITIES, ACTIVITY_KEYS } from '../data/labels'
+import { computed, reactive, ref } from 'vue'
 import { newId } from '../logic/id'
-import { saveWorkout, today } from '../store'
-import type { ActivityType, Workout } from '../types'
+import { data, describeType, saveWorkout, today } from '../store'
+import type { ActivityType, Workout, WorkoutType } from '../types'
+import ActivityTypeSheet from './ActivityTypeSheet.vue'
+import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
 import NumberField from './NumberField.vue'
 
-const props = defineProps<{ workout?: Workout; type?: ActivityType }>()
+const props = defineProps<{ workout?: Workout; type?: WorkoutType }>()
 const emit = defineEmits<{ close: []; saved: [] }>()
 
 const initialType = props.workout && props.workout.type !== 'strength' ? props.workout.type : props.type
+const lastType = () => data.workouts.findLast(w => data.activityTypes.some(t => t.id === w.type))?.type
+
 const form = reactive({
-  type: initialType ?? ('running' as ActivityType),
+  type: initialType ?? lastType() ?? '',
   day: props.workout?.day ?? today.value,
   minutes: props.workout?.minutes ?? (null as number | null),
   calories: props.workout?.calories ?? null,
   heartRate: props.workout?.heartRate ?? null,
 })
 const missingMinutes = ref(false)
+const missingType = ref(false)
+const typeSheet = ref<ActivityType | true | null>(null)
+const selected = computed(() => data.activityTypes.find(t => t.id === form.type))
+/** A workout of a deleted type can still be edited without changing it. */
+const types = computed(() => (form.type && !selected.value ? [...data.activityTypes, { id: form.type, ...describeType(form.type) }] : data.activityTypes))
+
+function typeSaved(id: string) {
+  form.type = id
+  typeSheet.value = null
+}
+function closeTypes() {
+  typeSheet.value = null
+  if (!props.workout && !selected.value) form.type = ''
+}
 
 function save() {
   missingMinutes.value = !form.minutes
-  if (!form.minutes || !form.day) return
+  missingType.value = !form.type
+  if (!form.minutes || !form.day || !form.type) return
   saveWorkout({
     id: props.workout?.id ?? newId(),
-    title: ACTIVITIES[form.type],
+    title: describeType(form.type).name,
     exercises: [],
     ...form,
     minutes: form.minutes,
@@ -40,8 +58,11 @@ function save() {
       <fieldset>
         <legend>Type</legend>
         <div class="chips">
-          <label v-for="t in ACTIVITY_KEYS" :key="t" class="chip"><input v-model="form.type" type="radio" name="type" :value="t">{{ ACTIVITIES[t] }}</label>
+          <label v-for="t in types" :key="t.id" class="chip"><input v-model="form.type" type="radio" name="type" :value="t.id">{{ t.name }}</label>
+          <button type="button" class="chip new" @click="typeSheet = true"><AppIcon name="plus" />New type</button>
         </div>
+        <p v-if="missingType" class="error" role="alert">Pick a type.</p>
+        <button v-if="selected" type="button" class="link small" @click="typeSheet = selected">Edit “{{ selected.name }}”</button>
       </fieldset>
       <div class="pair">
         <div class="field">
@@ -58,6 +79,7 @@ function save() {
       </div>
       <button type="submit" class="button primary wide">Save activity</button>
     </form>
+    <ActivityTypeSheet v-if="typeSheet" :type="typeSheet === true ? undefined : typeSheet" @close="closeTypes" @saved="typeSaved" />
   </BottomSheet>
 </template>
 
