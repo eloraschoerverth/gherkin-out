@@ -9,7 +9,6 @@ import MuscleCard from '../components/MuscleCard.vue'
 import ProteinCard from '../components/ProteinCard.vue'
 import SettingsSheet from '../components/SettingsSheet.vue'
 import WeekStrip from '../components/WeekStrip.vue'
-import WorkoutRow from '../components/WorkoutRow.vue'
 import PickleHead from '../figure/PickleHead.vue'
 import { weekdayIndex } from '../logic/dates'
 import { weekHeadline } from '../logic/week'
@@ -44,7 +43,7 @@ const hero = computed(() => {
   const plan = openActivities.value[0]
   if (plan) return { title: `${describeType(plan).name} today`, note: 'Or lift something' }
   const minutes = doneToday.value.reduce((sum, w) => sum + w.minutes, 0)
-  if (doneToday.value.length) return { title: 'Nice work today', note: `${minutes} minutes done` }
+  if (doneToday.value.length) return { title: 'Nice work today', note: `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} done` }
   return weekStatus.value.minutes ? { title: 'Ready when you are', note: '' } : { title: 'Wake me up with a workout', note: '' }
 })
 
@@ -80,10 +79,6 @@ function start(routine?: Routine) {
       <button v-if="nextRoutine" type="button" class="button" @click="choosing = true">Other weights</button>
       <button type="button" class="button" @click="logging = true"><AppIcon name="plus" />Log activity</button>
     </div>
-
-    <ul v-if="doneToday.length" class="list">
-      <WorkoutRow v-for="w in doneToday" :key="w.id" :workout="w" />
-    </ul>
 
     <MinutesCard @setup="settingsOpen = true" />
     <ProteinCard @setup="settingsOpen = true" />
